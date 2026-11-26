@@ -11,12 +11,23 @@ const ProjectCard = ({ project }: { project: CompanyProject }) => {
 
   const contents = (
     <>
-      <img
-        src={project.image}
-        alt={project.imageAlt}
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
-      />
+      {project.image ? (
+        <img
+          src={project.image}
+          alt={project.imageAlt ?? project.title}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+        />
+      ) : (
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(120% 90% at 18% 8%, hsl(var(--accent-lime) / 0.34), transparent 62%), linear-gradient(158deg, hsl(var(--surface)) 18%, hsl(var(--background)) 92%)",
+          }}
+          aria-hidden="true"
+        />
+      )}
       <div
         className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/5 to-background/95"
         aria-hidden="true"
@@ -26,9 +37,13 @@ const ProjectCard = ({ project }: { project: CompanyProject }) => {
         <span className="rounded-full border border-foreground/20 bg-background/55 px-3 py-1.5 text-[11px] font-medium tracking-wide text-foreground backdrop-blur-md">
           {project.category}
         </span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-foreground/20 bg-background/55 text-foreground backdrop-blur-md transition-colors group-hover:border-[hsl(var(--action))] group-hover:bg-[hsl(var(--action))] group-hover:text-[hsl(var(--action-foreground))]">
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-        </span>
+        {project.href ? (
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-foreground/20 bg-background/55 text-foreground backdrop-blur-md transition-colors group-hover:border-[hsl(var(--action))] group-hover:bg-[hsl(var(--action))] group-hover:text-[hsl(var(--action-foreground))]">
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        ) : (
+          <span className="h-9 w-9" aria-hidden="true" />
+        )}
       </div>
 
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
@@ -39,11 +54,23 @@ const ProjectCard = ({ project }: { project: CompanyProject }) => {
             </h3>
             <p className="mt-2 text-sm text-foreground/70">{project.contribution}</p>
           </div>
-          <span className="shrink-0 pb-0.5 text-xs tabular-nums text-foreground/60">{project.year}</span>
+          {project.year ? (
+            <span className="shrink-0 pb-0.5 text-xs tabular-nums text-foreground/60">{project.year}</span>
+          ) : (
+            <span className="shrink-0" aria-hidden="true" />
+          )}
         </div>
       </div>
     </>
   );
+
+  if (!project.href) {
+    return (
+      <div className={cardClassName} aria-label={project.title}>
+        {contents}
+      </div>
+    );
+  }
 
   if (project.external) {
     return (
@@ -83,7 +110,7 @@ const Company = () => (
         title="Our Work and Creative Partnerships | Everyone Can Light"
         description="Explore Everyone Can Light's portfolio: production lighting, original creator stories, lighting education and creative industry partnerships in Lagos and beyond."
         path="/company"
-        image={companyProjects[0].image}
+        image={companyProjects.find((project) => project.image)?.image}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",

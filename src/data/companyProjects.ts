@@ -6,14 +6,29 @@ export type CompanyProject = {
   title: string;
   category: string;
   contribution: string;
-  year: string;
-  image: string;
-  imageAlt: string;
-  href: string;
+  year?: string;
+  image?: string;
+  imageAlt?: string;
+  href?: string;
   external?: boolean;
 };
 
 export const companyProjects: CompanyProject[] = [
+  {
+    title: "Shuttlers' TENacity",
+    category: "Documentary",
+    contribution: "Documentary lighting",
+  },
+  {
+    title: "TradeGrid 5 Year Anniversary",
+    category: "Documentary",
+    contribution: "Documentary lighting",
+  },
+  {
+    title: "LEAF Africa Documentary Storytelling",
+    category: "Documentary",
+    contribution: "Documentary lighting",
+  },
   {
     title: "MADAM",
     category: "Original series",
