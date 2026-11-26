@@ -391,10 +391,20 @@ const RentEquipment = () => {
 
   const setQty = (id: string, next: number, itemName: string) => {
     const item = rentalCatalog.find((x) => x.id === id);
-    const left = leftOf(id, item?.stock);
-    if (left !== undefined && next > left && next > (cart[id] ?? 0)) {
-      toast(left === 0 ? "All units are rented out" : `Only ${left} available`, { description: itemName, duration: 2200 });
+    const stock = item?.stock;
+    if (stock !== undefined && next > stock && next > (cart[id] ?? 0)) {
+      toast(`Only ${stock} in our Light House`, { description: itemName, duration: 2200 });
       return;
+    }
+    const left = leftOf(id, stock);
+    if (left !== undefined && next > left && next > (cart[id] ?? 0)) {
+      const from = nextAvail[id];
+      toast("Currently rented out", {
+        description: from
+          ? `${itemName} is booked by another customer. You can pick dates from ${new Date(from + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}.`
+          : `${itemName} is booked by another customer. Some dates won't be available.`,
+        duration: 3500,
+      });
     }
     setCart((prev) => {
       const current = prev[id] ?? 0;
@@ -413,6 +423,37 @@ const RentEquipment = () => {
       return updated;
     });
   };
+
+  // Items in the gear list that are currently booked by someone else, and the earliest date they're free.
+  const busyItems = useMemo(() => {
+    return Object.entries(cart)
+      .filter(([, q]) => q > 0)
+      .map(([id, q]) => {
+        const item = rentalCatalog.find((x) => x.id === id);
+        const left = leftOf(id, item?.stock);
+        if (!item || left === undefined || q <= left) return null;
+        return { id, name: item.name, from: nextAvail[id] };
+      })
+      .filter(Boolean) as { id: string; name: string; from?: string }[];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart, rentedOut, nextAvail]);
+  const earliestBookable = useMemo(() => {
+    let d = new Date();
+    d.setHours(0, 0, 0, 0);
+    busyItems.forEach((b) => {
+      if (!b.from) return;
+      const f = new Date(b.from + "T00:00:00");
+      if (f > d) d = f;
+    });
+    return d;
+  }, [busyItems]);
+  useEffect(() => {
+    setDates((prev) => {
+      if (!prev) return prev;
+      const kept = prev.filter((x) => x >= earliestBookable);
+      return kept.length === prev.length ? prev : kept;
+    });
+  }, [earliestBookable]);
 
   const sortedDates = useMemo(
     () => (dates ? [...dates].sort((a, b) => a.getTime() - b.getTime()) : []),
@@ -1188,7 +1229,7 @@ const RentEquipment = () => {
                           setDates(d);
                           touch("dates");
                         }}
-                        disabled={{ before: new Date() }}
+                        disabled={{ before: earliestBookable > new Date() ? earliestBookable : new Date() }}
                         className={cn("p-3 pointer-events-auto")}
                         classNames={{
                           day_today:
@@ -1198,6 +1239,22 @@ const RentEquipment = () => {
                         }}
                       />
                     </div>
+                    {busyItems.length > 0 && (
+                      <div className="mt-2 rounded-md border border-destructive/30 bg-destructive/5 p-2.5 text-xs text-foreground/80">
+                        <p className="font-medium text-destructive">Some gear is already rented out</p>
+                        <ul className="mt-1 space-y-0.5">
+                          {busyItems.map((b) => (
+                            <li key={b.id}>
+                              {b.name} is booked by a previous customer
+                              {b.from
+                                ? ` — available from ${new Date(b.from + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.`
+                                : "."}
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mt-1 text-foreground/60">Earlier dates are greyed out on the calendar.</p>
+                      </div>
+                    )}
                     {touched.dates && !datesValid && (
                       <p className="mt-2 text-xs text-destructive">
                         Select at least one rental date.
