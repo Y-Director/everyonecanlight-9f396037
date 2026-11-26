@@ -1,6 +1,9 @@
 import madamImage from "@/assets/madam/madam-episode-1.jpg.asset.json";
 import shiftTheLightImage from "@/assets/masterclass/g-IMG_4093.jpg.asset.json";
 import framexpoImage from "@/assets/articles/framexpo/cover.webp.asset.json";
+import shuttlersImage from "@/assets/company/shuttlers.webp.asset.json";
+import tradegridImage from "@/assets/company/tradegrid.webp.asset.json";
+import leafAfricaImage from "@/assets/company/leaf-africa.webp.asset.json";
 
 export type CompanyProject = {
   title: string;
@@ -18,16 +21,28 @@ export const companyProjects: CompanyProject[] = [
     title: "Shuttlers' TENacity",
     category: "Documentary",
     contribution: "Documentary lighting",
+    image: shuttlersImage.url,
+    imageAlt: "A scene from the Shuttlers' TENacity documentary",
+    href: "https://youtu.be/dgVlMhpmh8g",
+    external: true,
   },
   {
     title: "TradeGrid 5 Year Anniversary",
     category: "Documentary",
     contribution: "Documentary lighting",
+    image: tradegridImage.url,
+    imageAlt: "A scene from the TradeGrid 5 Year Anniversary documentary",
+    href: "https://youtu.be/KcgzzB8Sh88",
+    external: true,
   },
   {
     title: "LEAF Africa Documentary Storytelling",
     category: "Documentary",
     contribution: "Documentary lighting",
+    image: leafAfricaImage.url,
+    imageAlt: "A scene from the LEAF Africa documentary storytelling project",
+    href: "https://youtu.be/m5kR9BSgwTU",
+    external: true,
   },
   {
     title: "MADAM",
