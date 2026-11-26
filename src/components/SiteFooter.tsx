@@ -24,6 +24,7 @@ const SiteFooter = () => (
             <li><Link to="/lighting-equipment" className={linkClass}>Equipment Database</Link></li>
             <li><Link to="/learn" className={linkClass}>Learn</Link></li>
             <li><Link to="/control-apps" className={linkClass}>Control Apps</Link></li>
+            <li><Link to="/company" className={linkClass}>Company</Link></li>
             <li><Link to="/masterclass" className={linkClass}>Shift The Light</Link></li>
           </ul>
         </div>

@@ -9,6 +9,7 @@ const links = [
   { to: "/light-house", label: "Light House" },
   { to: "/lighting-equipment", label: "Equipment Database" },
   { to: "/control-apps", label: "Control Apps" },
+  { to: "/company", label: "Company" },
 ];
 
 const learnItems = [
@@ -37,7 +38,7 @@ const SiteNav = ({ variant = "dark" }: SiteNavProps) => {
         </Link>
 
         {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-12 text-sm">
+        <ul className="hidden lg:flex items-center gap-6 xl:gap-10 text-sm">
           {links.map((l) => (
             <li key={l.to}>
               <Link
@@ -84,7 +85,7 @@ const SiteNav = ({ variant = "dark" }: SiteNavProps) => {
           type="button"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md hover:bg-foreground/10 transition"
+          className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md hover:bg-foreground/10 transition"
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -93,7 +94,7 @@ const SiteNav = ({ variant = "dark" }: SiteNavProps) => {
 
       {/* Mobile menu */}
       {open && (
-        <div className="md:hidden border-t border-foreground/10 bg-[hsl(var(--surface))]">
+        <div className="lg:hidden border-t border-foreground/10 bg-[hsl(var(--surface))]">
           <ul className="flex flex-col py-2">
             {links.map((l) => (
               <li key={l.to}>

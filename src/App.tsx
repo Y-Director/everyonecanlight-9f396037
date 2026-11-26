@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
 import Articles from "./pages/Articles.tsx";
 import ArticleDetail from "./pages/ArticleDetail.tsx";
+import Company from "./pages/Company.tsx";
 import LightingEquipment from "./pages/LightingEquipment.tsx";
 import LightingEquipmentDetail from "./pages/LightingEquipmentDetail.tsx";
 import EquipmentCompare from "./pages/EquipmentCompare.tsx";
@@ -78,6 +79,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/articles" element={<Articles />} />
           <Route path="/articles/:slug" element={<ArticleDetail />} />
+          <Route path="/company" element={<Company />} />
           <Route path="/light-house" element={<RentEquipment />} />
           <Route path="/rent-equipment" element={<LegacyRentRedirect />} />
           <Route path="/lighting-equipment" element={<LightingEquipment />} />
