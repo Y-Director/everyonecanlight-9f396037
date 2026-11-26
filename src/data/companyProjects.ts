@@ -66,7 +66,7 @@ export const companyProjects: CompanyProject[] = [
   {
     title: "FramEXPO West Africa 2026",
     category: "Industry partnership",
-    contribution: "Editorial and event coverage",
+    contribution: "Editorial",
     year: "2026",
     image: framexpoImage.url,
     imageAlt: "The Everyone Can Light team at FramEXPO West Africa 2026",
