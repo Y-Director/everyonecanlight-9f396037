@@ -9,6 +9,12 @@ import shuttlersBts2 from "@/assets/company/shuttlers-bts-2.webp.asset.json";
 import shuttlersBts3 from "@/assets/company/shuttlers-bts-3.webp.asset.json";
 import shuttlersBts4 from "@/assets/company/shuttlers-bts-4.webp.asset.json";
 import shuttlersBts5 from "@/assets/company/shuttlers-bts-5.webp.asset.json";
+import tradegridBts1 from "@/assets/company/tradegrid-bts-1.webp.asset.json";
+import tradegridBts2 from "@/assets/company/tradegrid-bts-2.webp.asset.json";
+import tradegridBts3 from "@/assets/company/tradegrid-bts-3.webp.asset.json";
+import tradegridBts4 from "@/assets/company/tradegrid-bts-4.webp.asset.json";
+import tradegridBts5 from "@/assets/company/tradegrid-bts-5.webp.asset.json";
+import tradegridBts6 from "@/assets/company/tradegrid-bts-6.webp.asset.json";
 
 export type CompanyProject = {
   slug: string;
@@ -76,7 +82,38 @@ export const companyProjects: CompanyProject[] = [
     clients: ["TradeGrid"],
     productionCompany: "Fildom",
     collaborators: [],
-    behindTheScenes: [],
+    behindTheScenes: [
+      {
+        image: tradegridBts1.url,
+        alt: "A crew member standing beside a cabinet in the TradeGrid office, brand posters on the wall and a light on a stand",
+        orientation: "portrait",
+      },
+      {
+        image: tradegridBts2.url,
+        alt: "A woman seated on a black sofa for her interview, boom mic overhead and a warm lamp behind her",
+        orientation: "portrait",
+      },
+      {
+        image: tradegridBts3.url,
+        alt: "A woman in pink interviewed at a desk against a red office wall, camera and softbox in the foreground",
+        orientation: "portrait",
+      },
+      {
+        image: tradegridBts4.url,
+        alt: "Crew filming a seated interview in a glass-walled office with a large light on a stand",
+        orientation: "portrait",
+      },
+      {
+        image: tradegridBts5.url,
+        alt: "The crew at a long desk with a monitor showing four camera feeds and a softbox overhead",
+        orientation: "portrait",
+      },
+      {
+        image: tradegridBts6.url,
+        alt: "A large diffused softbox lighting a seated interview against a patterned wall",
+        orientation: "portrait",
+      },
+    ],
     category: "Documentary",
     contribution: "Documentary lighting",
     image: tradegridImage.url,
