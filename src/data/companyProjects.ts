@@ -33,6 +33,7 @@ export const companyProjects: CompanyProject[] = [
     title: "Shuttlers' TENacity",
     summary: "Everyone Can Light handled the documentary lighting for Shuttlers' TENacity.",
     clients: ["Shuttlers"],
+    productionCompany: "Patayo Studios",
     collaborators: [],
     behindTheScenes: [
       {
@@ -73,6 +74,7 @@ export const companyProjects: CompanyProject[] = [
     title: "TradeGrid 5 Year Anniversary",
     summary: "Everyone Can Light handled the documentary lighting for TradeGrid's 5 Year Anniversary documentary.",
     clients: ["TradeGrid"],
+    productionCompany: "Fildom",
     collaborators: [],
     behindTheScenes: [],
     category: "Documentary",
@@ -87,6 +89,7 @@ export const companyProjects: CompanyProject[] = [
     title: "LEAF Africa Documentary Storytelling",
     summary: "Everyone Can Light handled the documentary lighting for LEAF Africa's documentary storytelling project.",
     clients: ["LEAF Africa"],
+    productionCompany: "Noir HQ",
     collaborators: [],
     behindTheScenes: [],
     category: "Documentary",
