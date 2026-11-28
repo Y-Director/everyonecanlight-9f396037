@@ -64,30 +64,8 @@ const ProjectCard = ({ project }: { project: CompanyProject }) => {
     </>
   );
 
-  if (!project.href) {
-    return (
-      <div className={cardClassName} aria-label={project.title}>
-        {contents}
-      </div>
-    );
-  }
-
-  if (project.external) {
-    return (
-      <a
-        href={project.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cardClassName}
-        aria-label={`${project.title} — opens on YouTube`}
-      >
-        {contents}
-      </a>
-    );
-  }
-
   return (
-    <Link to={project.href} className={cardClassName} aria-label={`View ${project.title}`}>
+    <Link to={`/company/${project.slug}`} className={cardClassName} aria-label={`View ${project.title}`}>
       {contents}
     </Link>
   );

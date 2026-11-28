@@ -1,0 +1,4 @@
+# Architecture rules
+
+- Keep portfolio slugs, summaries, credits, media, and original destination links in `src/data/companyProjects.ts`; the Company grid and individual project pages share this source to prevent mismatched content.
+- Render collaborator credits and behind-the-scenes galleries only when supplied; never relabel unrelated production imagery as a project's behind-the-scenes photos.

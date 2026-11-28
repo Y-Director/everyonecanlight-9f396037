@@ -35,6 +35,11 @@ const entries: SitemapEntry[] = [
   { path: "/courses", changefreq: "weekly", priority: "0.8" },
   { path: "/articles", changefreq: "weekly", priority: "0.8" },
   { path: "/company", changefreq: "monthly", priority: "0.8" },
+  ...["shuttlers-tenacity", "tradegrid-5-year-anniversary", "leaf-africa-documentary-storytelling", "madam", "shift-the-light-2025", "framexpo-west-africa-2026"].map((slug) => ({
+    path: `/company/${slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.7",
+  })),
   { path: "/control-apps", changefreq: "monthly", priority: "0.7" },
   { path: "/masterclass", changefreq: "monthly", priority: "0.7" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },

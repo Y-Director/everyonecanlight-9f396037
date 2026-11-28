@@ -6,6 +6,7 @@ import tradegridImage from "@/assets/company/tradegrid.webp.asset.json";
 import leafAfricaImage from "@/assets/company/leaf-africa.webp.asset.json";
 
 export type CompanyProject = {
+  slug: string;
   title: string;
   category: string;
   contribution: string;
@@ -14,11 +15,20 @@ export type CompanyProject = {
   imageAlt?: string;
   href?: string;
   external?: boolean;
+  summary: string;
+  clients: string[];
+  collaborators: { name: string; role?: string }[];
+  behindTheScenes: { image: string; alt: string; caption?: string }[];
 };
 
 export const companyProjects: CompanyProject[] = [
   {
+    slug: "shuttlers-tenacity",
     title: "Shuttlers' TENacity",
+    summary: "Everyone Can Light handled the documentary lighting for Shuttlers' TENacity.",
+    clients: ["Shuttlers"],
+    collaborators: [],
+    behindTheScenes: [],
     category: "Documentary",
     contribution: "Documentary lighting",
     image: shuttlersImage.url,
@@ -27,7 +37,12 @@ export const companyProjects: CompanyProject[] = [
     external: true,
   },
   {
+    slug: "tradegrid-5-year-anniversary",
     title: "TradeGrid 5 Year Anniversary",
+    summary: "Everyone Can Light handled the documentary lighting for TradeGrid's 5 Year Anniversary documentary.",
+    clients: ["TradeGrid"],
+    collaborators: [],
+    behindTheScenes: [],
     category: "Documentary",
     contribution: "Documentary lighting",
     image: tradegridImage.url,
@@ -36,7 +51,12 @@ export const companyProjects: CompanyProject[] = [
     external: true,
   },
   {
+    slug: "leaf-africa-documentary-storytelling",
     title: "LEAF Africa Documentary Storytelling",
+    summary: "Everyone Can Light handled the documentary lighting for LEAF Africa's documentary storytelling project.",
+    clients: ["LEAF Africa"],
+    collaborators: [],
+    behindTheScenes: [],
     category: "Documentary",
     contribution: "Documentary lighting",
     image: leafAfricaImage.url,
@@ -45,7 +65,12 @@ export const companyProjects: CompanyProject[] = [
     external: true,
   },
   {
+    slug: "madam",
     title: "MADAM",
+    summary: "Everyone Can Light contributed lighting and production to MADAM, an original series.",
+    clients: [],
+    collaborators: [],
+    behindTheScenes: [],
     category: "Original series",
     contribution: "Lighting and production",
     year: "2026",
@@ -55,7 +80,12 @@ export const companyProjects: CompanyProject[] = [
     external: true,
   },
   {
+    slug: "shift-the-light-2025",
     title: "Shift The Light 2025",
+    summary: "Everyone Can Light led creative direction and training for Shift The Light 2025, a practical lighting education project.",
+    clients: [],
+    collaborators: [],
+    behindTheScenes: [],
     category: "Lighting education",
     contribution: "Creative direction and training",
     year: "2025",
@@ -64,7 +94,12 @@ export const companyProjects: CompanyProject[] = [
     href: "/masterclass",
   },
   {
+    slug: "framexpo-west-africa-2026",
     title: "FramEXPO West Africa 2026",
+    summary: "Everyone Can Light provided editorial coverage of FramEXPO West Africa 2026, exploring lighting technology and the people shaping the industry.",
+    clients: [],
+    collaborators: [],
+    behindTheScenes: [],
     category: "Industry partnership",
     contribution: "Editorial",
     year: "2026",
