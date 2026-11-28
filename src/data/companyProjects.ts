@@ -4,6 +4,11 @@ import framexpoImage from "@/assets/articles/framexpo/cover.webp.asset.json";
 import shuttlersImage from "@/assets/company/shuttlers.webp.asset.json";
 import tradegridImage from "@/assets/company/tradegrid.webp.asset.json";
 import leafAfricaImage from "@/assets/company/leaf-africa.webp.asset.json";
+import shuttlersBts1 from "@/assets/company/shuttlers-bts-1.webp.asset.json";
+import shuttlersBts2 from "@/assets/company/shuttlers-bts-2.webp.asset.json";
+import shuttlersBts3 from "@/assets/company/shuttlers-bts-3.webp.asset.json";
+import shuttlersBts4 from "@/assets/company/shuttlers-bts-4.webp.asset.json";
+import shuttlersBts5 from "@/assets/company/shuttlers-bts-5.webp.asset.json";
 
 export type CompanyProject = {
   slug: string;
@@ -18,7 +23,7 @@ export type CompanyProject = {
   summary: string;
   clients: string[];
   collaborators: { name: string; role?: string }[];
-  behindTheScenes: { image: string; alt: string; caption?: string }[];
+  behindTheScenes: { image: string; alt: string; caption?: string; orientation?: "landscape" | "portrait" }[];
 };
 
 export const companyProjects: CompanyProject[] = [
@@ -28,7 +33,33 @@ export const companyProjects: CompanyProject[] = [
     summary: "Everyone Can Light handled the documentary lighting for Shuttlers' TENacity.",
     clients: ["Shuttlers"],
     collaborators: [],
-    behindTheScenes: [],
+    behindTheScenes: [
+      {
+        image: shuttlersBts1.url,
+        alt: "Two people seated in armchairs during a Shuttlers interview, camera on a dolly in the foreground",
+        orientation: "portrait",
+      },
+      {
+        image: shuttlersBts2.url,
+        alt: "A man in an orange agbada seated for his interview while a camera operator works the dolly",
+        orientation: "landscape",
+      },
+      {
+        image: shuttlersBts3.url,
+        alt: "The crew gathered around a white conference table during a Shuttlers interview setup",
+        orientation: "landscape",
+      },
+      {
+        image: shuttlersBts4.url,
+        alt: "A woman seated on the Shuttlers set in front of colourful arch backdrops, camera operator in the foreground",
+        orientation: "portrait",
+      },
+      {
+        image: shuttlersBts5.url,
+        alt: "A woman in a red floral dress performing for camera on a dolly track under a softbox",
+        orientation: "landscape",
+      },
+    ],
     category: "Documentary",
     contribution: "Documentary lighting",
     image: shuttlersImage.url,

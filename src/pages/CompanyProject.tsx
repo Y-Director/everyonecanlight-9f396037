@@ -75,9 +75,12 @@ export default function CompanyProject() {
               </div>
               <CarouselContent>
                 {project.behindTheScenes.map((photo, index) => (
-                  <CarouselItem key={`${photo.image}-${index}`} className="basis-[88%] sm:basis-2/3 lg:basis-[45%]">
+                  <CarouselItem
+                    key={`${photo.image}-${index}`}
+                    className={photo.orientation === "portrait" ? "basis-[70%] sm:basis-1/2 lg:basis-[30%]" : "basis-[88%] sm:basis-2/3 lg:basis-[45%]"}
+                  >
                     <figure>
-                      <img src={photo.image} alt={photo.alt} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                      <img src={photo.image} alt={photo.alt} loading="lazy" className="h-[300px] w-full object-cover sm:h-[380px] lg:h-[440px]" />
                       {photo.caption && <figcaption className="mt-3 text-sm text-muted-foreground">{photo.caption}</figcaption>}
                     </figure>
                   </CarouselItem>
