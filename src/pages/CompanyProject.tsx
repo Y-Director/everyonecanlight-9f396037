@@ -54,6 +54,9 @@ export default function CompanyProject() {
               <p className="text-sm text-muted-foreground">{project.contribution}</p>
               <p className="mt-2 text-lg">Everyone Can Light</p>
             </div>
+            {project.productionCompany && (
+              <div><h3 className="text-sm font-medium text-muted-foreground">Production Company</h3><p className="mt-2 text-lg">{project.productionCompany}</p></div>
+            )}
             {project.clients.length > 0 && (
               <div><h3 className="text-sm font-medium text-muted-foreground">Client</h3><ul className="mt-2 space-y-2">{project.clients.map((client) => <li key={client} className="text-lg">{client}</li>)}</ul></div>
             )}

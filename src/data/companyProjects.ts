@@ -22,6 +22,7 @@ export type CompanyProject = {
   external?: boolean;
   summary: string;
   clients: string[];
+  productionCompany?: string;
   collaborators: { name: string; role?: string }[];
   behindTheScenes: { image: string; alt: string; caption?: string; orientation?: "landscape" | "portrait" }[];
 };
