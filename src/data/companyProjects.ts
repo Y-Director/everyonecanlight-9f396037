@@ -15,6 +15,11 @@ import tradegridBts3 from "@/assets/company/tradegrid-bts-3.webp.asset.json";
 import tradegridBts4 from "@/assets/company/tradegrid-bts-4.webp.asset.json";
 import tradegridBts5 from "@/assets/company/tradegrid-bts-5.webp.asset.json";
 import tradegridBts6 from "@/assets/company/tradegrid-bts-6.webp.asset.json";
+import leafAfricaBts1 from "@/assets/company/leaf-africa-bts-1.webp.asset.json";
+import leafAfricaBts2 from "@/assets/company/leaf-africa-bts-2.webp.asset.json";
+import leafAfricaBts3 from "@/assets/company/leaf-africa-bts-3.webp.asset.json";
+import leafAfricaBts4 from "@/assets/company/leaf-africa-bts-4.webp.asset.json";
+import leafAfricaBts5 from "@/assets/company/leaf-africa-bts-5.webp.asset.json";
 
 export type CompanyProject = {
   slug: string;
@@ -128,7 +133,33 @@ export const companyProjects: CompanyProject[] = [
     clients: ["LEAF Africa"],
     productionCompany: "Noir HQ",
     collaborators: [],
-    behindTheScenes: [],
+    behindTheScenes: [
+      {
+        image: leafAfricaBts1.url,
+        alt: "A man in a patterned shirt in the foreground while a woman in pink works at a white marble desk, boom mic and softbox on the set",
+        orientation: "landscape",
+      },
+      {
+        image: leafAfricaBts2.url,
+        alt: "Three men seated at a table in a living room set, a large overhead softbox on a stand and a tripod in the foreground",
+        orientation: "portrait",
+      },
+      {
+        image: leafAfricaBts3.url,
+        alt: "A woman in a cream top seated for her interview under an overhead softbox, camera with teleprompter in the foreground",
+        orientation: "portrait",
+      },
+      {
+        image: leafAfricaBts4.url,
+        alt: "A man in dark clothing seated by a balcony window being filmed, softbox on a stand and camera on a tripod",
+        orientation: "portrait",
+      },
+      {
+        image: leafAfricaBts5.url,
+        alt: "A man in glasses seated behind a camera with a teleprompter, a large diffused light at the left and curtains behind",
+        orientation: "portrait",
+      },
+    ],
     category: "Documentary",
     contribution: "Documentary lighting",
     image: leafAfricaImage.url,
