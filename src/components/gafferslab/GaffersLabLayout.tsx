@@ -160,7 +160,7 @@ const GaffersLabLayout = () => {
                   <span className="truncate">{progress.label}</span>
                   <span className="font-medium text-foreground">{progress.value}%</span>
                 </div>
-                <Progress value={progress.value} aria-label={`${progress.label} progress`} className="mt-1 h-2" />
+                <Progress value={progress.value} aria-label={`${progress.label} progress`} className="mt-1 h-2 bg-foreground/15 [&>div]:bg-[hsl(var(--cta))]" />
               </div>
             )}
             {session && (

@@ -29,7 +29,7 @@ const GaffersLabDashboard = () => {
                 <p className="mt-1 text-sm text-foreground/60">{module.summary}</p>
                 {unlocked && (
                   <div className="mt-3 flex items-center gap-3">
-                    <Progress value={value} aria-label={`Module ${module.position} progress`} className="h-1.5 max-w-xs" />
+                    <Progress value={value} aria-label={`Module ${module.position} progress`} className="h-1.5 max-w-xs bg-foreground/15 [&>div]:bg-[hsl(var(--cta))]" />
                     <span className="text-xs text-foreground/60">{value}%</span>
                   </div>
                 )}
