@@ -12,10 +12,10 @@ import { Label } from "@/components/ui/label";
 import Seo from "@/components/Seo";
 
 /** ECL-branded sign-in for the courses portal. */
-const CoursesAuth = () => {
+const CoursesAuth = ({ embedded = false }: { embedded?: boolean }) => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = params.get("next") || "/courses";
+  const next = embedded ? "/learn?tab=courses" : params.get("next") || "/courses";
   const { session, loading } = useAuthSession();
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [username, setUsername] = useState("");
@@ -26,8 +26,8 @@ const CoursesAuth = () => {
   const [resetSent, setResetSent] = useState(false);
 
   useEffect(() => {
-    if (!loading && session) navigate(next, { replace: true });
-  }, [loading, session, navigate, next]);
+    if (!embedded && !loading && session) navigate(next, { replace: true });
+  }, [embedded, loading, session, navigate, next]);
 
   const onGoogle = async () => {
     setBusy(true);
@@ -88,12 +88,12 @@ const CoursesAuth = () => {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-6 py-16 text-foreground">
-      <Seo
+    <main className={`relative flex ${embedded ? "" : "min-h-screen"} items-center justify-center overflow-hidden bg-background px-6 py-12 sm:py-16 text-foreground`}>
+      {!embedded && <Seo
         title="Sign in to Courses — Everyone Can Light"
         description="Sign in to watch Everyone Can Light video lessons and keep your watch progress."
         path="/courses/auth"
-      />
+      />}
       <div
         className="pointer-events-none absolute inset-0 opacity-25"
         style={{
@@ -105,13 +105,13 @@ const CoursesAuth = () => {
       />
 
       <div className="relative w-full max-w-sm">
-        <Link
+        {!embedded && <Link
           to="/"
           className="mb-6 inline-flex items-center gap-1.5 text-sm text-foreground/60 transition hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to home page
-        </Link>
+        </Link>}
         <div className="mb-8 flex items-center gap-2">
           <img src={logo} alt="Everyone Can Light logo" className="h-9 w-9 rounded-md object-contain" />
           <span className="font-semibold">Everyone Can Light</span>

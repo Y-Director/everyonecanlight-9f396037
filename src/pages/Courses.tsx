@@ -6,6 +6,7 @@ import CoursesTopBar, { displayNameOf } from "@/components/courses/CoursesTopBar
 import crownAsset from "@/assets/courses/course-crown.png.asset.json";
 import { courseVideos, posterFor } from "@/data/courses";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import CoursesAuth from "@/pages/courses/CoursesAuth";
 
 const progressFor = (userId: string | undefined, slug: string) => {
   if (typeof window === "undefined") return 0;
@@ -14,16 +15,18 @@ const progressFor = (userId: string | undefined, slug: string) => {
 };
 
 /** Courses portal dashboard — lessons only, behind sign-in. */
-const Courses = () => {
+const Courses = ({ embedded = false }: { embedded?: boolean }) => {
   const { session, loading } = useAuthSession();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!loading && !session) navigate("/courses/auth?next=/courses", { replace: true });
-  }, [loading, session, navigate]);
+    if (!embedded && !loading && !session) navigate("/courses/auth?next=/courses", { replace: true });
+  }, [embedded, loading, session, navigate]);
+
+  if (embedded && !loading && !session) return <CoursesAuth embedded />;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
+    <div className={`relative ${embedded ? "" : "min-h-screen"} overflow-hidden bg-background text-foreground`}>
       <div
         className="pointer-events-none absolute inset-0 opacity-25"
         style={{
@@ -34,8 +37,8 @@ const Courses = () => {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <Seo
+      <div className={`relative z-10 flex ${embedded ? "" : "min-h-screen"} flex-col`}>
+        {!embedded && <Seo
           title="Lighting Courses — Video Lessons for Creators"
           description="Watch practical lighting video lessons from real productions: quick tips, shorts and full course modules for filmmakers, photographers and creators."
           path="/courses"
@@ -51,8 +54,8 @@ const Courses = () => {
               url: `https://everyonecanlight.co/courses/${v.slug}`,
             })),
           }}
-        />
-        <CoursesTopBar session={session} />
+        />}
+        {!embedded && <CoursesTopBar session={session} />}
 
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-12 md:px-8">
           {loading || !session ? (

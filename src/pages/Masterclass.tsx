@@ -99,7 +99,7 @@ const galleryImages: { src: string; caption: string }[] = [
   { src: g6Asset.url, caption: "Shift The Light 2025 — Behind the scenes" },
 ];
 
-const Masterclass = () => {
+const Masterclass = ({ embedded = false }: { embedded?: boolean }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -180,9 +180,9 @@ const Masterclass = () => {
   }, [playing]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="flex flex-col min-h-screen">
-        <Seo
+    <div className={`${embedded ? "" : "min-h-screen"} bg-background text-foreground`}>
+      <div className={`flex flex-col ${embedded ? "" : "min-h-screen"}`}>
+        {!embedded && <Seo
           title="Shift The Light Masterclass 2027 — Lagos"
           description="Join Shift The Light in Lagos in 2027: an immersive, hands-on lighting masterclass built around real production scenarios for creators and filmmakers. Exact dates coming soon."
           path="/masterclass"
@@ -196,8 +196,8 @@ const Masterclass = () => {
             organizer: { "@type": "Organization", name: "Everyone Can Light" },
             url: "https://everyonecanlight.co/masterclass",
           }}
-        />
-        <SiteNav />
+        />}
+        {!embedded && <SiteNav />}
 
         <main className="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-8 py-6 sm:py-12">
           {/* Hero banner */}
@@ -411,7 +411,7 @@ EXACT DATES COMING SOON · LAGOS
           </section>
         </main>
 
-        <SiteFooter />
+        {!embedded && <SiteFooter />}
       </div>
 
       {/* Registration Dialog */}

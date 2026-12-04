@@ -8,17 +8,17 @@ import { articles, fixDarkVideosArticle, differentTypesArticle, talkingHead1Ligh
 import Seo from "@/components/Seo";
 import { fetchPublishedPosts, type PublishedPost } from "@/lib/contributor";
 
-const Articles = () => {
+const Articles = ({ embedded = false }: { embedded?: boolean }) => {
   const [expanded, setExpanded] = useState(false);
   const [community, setCommunity] = useState<PublishedPost[]>([]);
-  const usefulArticles = [talkingHead1LightArticle, whatIsWattageArticle, articles.find((a) => a.slug === "best-lights-for-content-creators-in-2026")!, fixDarkVideosArticle, differentTypesArticle];
+  const usefulArticles = [talkingHead1LightArticle, whatIsWattageArticle, ...articles.filter((a) => a.slug === "best-lights-for-content-creators-in-2026"), fixDarkVideosArticle, differentTypesArticle];
   const visibleUseful = expanded ? usefulArticles.slice(0, 5) : usefulArticles.slice(0, 3);
 
   useEffect(() => {
     void fetchPublishedPosts("article").then(setCommunity);
   }, []);
   return (
-    <div className="min-h-screen bg-background text-foreground relative overflow-hidden">
+    <div className={`${embedded ? "" : "min-h-screen"} bg-background text-foreground relative overflow-hidden`}>
       {/* Grid background */}
       <div
         className="absolute inset-0 opacity-25 pointer-events-none"
@@ -30,8 +30,8 @@ const Articles = () => {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex flex-col min-h-screen">
-        <Seo
+      <div className={`relative z-10 flex flex-col ${embedded ? "" : "min-h-screen"}`}>
+        {!embedded && <Seo
           title="Lighting Guides and Articles — Everyone Can Light"
           description="Practical lighting guides from real productions: wattage explained, talking-head setups with one light, fixing dark video and choosing your first modifier."
           path="/articles"
@@ -41,13 +41,13 @@ const Articles = () => {
             name: "Lighting Guides and Articles",
             url: "https://everyonecanlight.co/articles",
           }}
-        />
-        <SiteNav />
+        />}
+        {!embedded && <SiteNav />}
 
         {/* Content */}
-        <main className="flex-1 px-8 max-w-[1400px] mx-auto w-full py-16">
+        <main className="flex-1 px-4 sm:px-8 max-w-[1400px] mx-auto w-full py-10 sm:py-16">
           <header className="mb-12">
-            <h1 className="text-5xl md:text-6xl font-medium tracking-tight">Lighting Updates</h1>
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-medium tracking-tight">Lighting Updates</h1>
             <p className="mt-3 text-xs tracking-[0.2em] text-foreground/60 uppercase">Tips and guides from real life experiences</p>
           </header>
 
@@ -81,7 +81,7 @@ const Articles = () => {
           </div>
 
           <header className="mt-24 mb-12">
-            <h2 className="text-5xl md:text-6xl font-medium tracking-tight">Lighting Guides</h2>
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-medium tracking-tight">Lighting Guides</h2>
             <p className="mt-3 text-xs tracking-[0.2em] text-foreground/60 uppercase font-thin">For all creators</p>
           </header>
 
@@ -127,7 +127,7 @@ const Articles = () => {
           {community.length > 0 && (
             <>
               <header className="mt-24 mb-12">
-                <h2 className="text-5xl md:text-6xl font-medium tracking-tight">From Our Contributors</h2>
+                <h2 className="text-3xl sm:text-5xl md:text-6xl font-medium tracking-tight">From Our Contributors</h2>
                 <p className="mt-3 text-xs tracking-[0.2em] text-foreground/60 uppercase">
                   Published by creators in the Everyone Can Light community
                 </p>
@@ -182,7 +182,7 @@ const Articles = () => {
         </main>
 
         {/* Footer */}
-        <SiteFooter />
+        {!embedded && <SiteFooter />}
       </div>
     </div>
   );

@@ -10,3 +10,6 @@
 - [x] Add collapsible mobile category navigation with gear count
 - [x] Refine Masterclass mobile presentation
 - [ ] Validate the central flows on mobile and desktop
+
+- [x] Restructure Learn into Articles, Masterclass, and Courses tabs without Diagrams
+- [x] Verify Learn tab switching and course access on desktop and mobile

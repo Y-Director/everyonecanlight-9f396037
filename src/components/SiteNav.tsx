@@ -13,10 +13,9 @@ const links = [
 ];
 
 const learnItems = [
-  { to: "/articles", label: "Articles" },
-  { to: "/masterclass", label: "Masterclass" },
-  { to: "/courses", label: "Courses" },
-  { to: "/articles", label: "Diagrams" },
+  { to: "/learn", label: "Articles" },
+  { to: "/learn?tab=masterclass", label: "Masterclass" },
+  { to: "/learn?tab=courses", label: "Courses" },
 ];
 
 interface SiteNavProps {
