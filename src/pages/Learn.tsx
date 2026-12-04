@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Articles from "@/pages/Articles";
 import Masterclass from "@/pages/Masterclass";
 import Courses from "@/pages/Courses";
+import { GAFFERSLAB_OPEN } from "@/lib/gafferslab";
 import GaffersLabOverview from "@/pages/gafferslab/GaffersLabOverview";
 
 const learnTabs = [
@@ -65,6 +66,9 @@ const Learn = () => {
                 >
                   <Icon className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
                   {label}
+                  {value === "gafferslab" && !GAFFERSLAB_OPEN && (
+                    <span className="hidden rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wide lg:inline">Soon</span>
+                  )}
                   <span className="absolute inset-x-5 top-0 h-0.5 bg-action opacity-0 [[data-state=active]_&]:opacity-100" aria-hidden="true" />
                 </TabsTrigger>
               ))}

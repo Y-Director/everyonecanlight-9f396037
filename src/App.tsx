@@ -30,6 +30,7 @@ import AdminRentals from "./pages/admin/AdminRentals.tsx";
 import ContributorAuth from "./pages/contributors/ContributorAuth.tsx";
 import ContributorDashboard from "./pages/contributors/ContributorDashboard.tsx";
 import ContributorEditor from "./pages/contributors/ContributorEditor.tsx";
+import { GAFFERSLAB_OPEN } from "./lib/gafferslab.ts";
 import GaffersLabLayout from "./components/gafferslab/GaffersLabLayout.tsx";
 import GaffersLabAuth from "./pages/gafferslab/GaffersLabAuth.tsx";
 import GaffersLabDashboard from "./pages/gafferslab/GaffersLabDashboard.tsx";
@@ -104,13 +105,19 @@ const App = () => (
           <Route path="/contributors" element={<ContributorDashboard />} />
           <Route path="/contributors/auth" element={<ContributorAuth />} />
           <Route path="/contributors/editor/:id" element={<ContributorEditor />} />
-          <Route path="/gafferslab/auth" element={<GaffersLabAuth />} />
-          <Route path="/gafferslab" element={<GaffersLabLayout />}>
-            <Route index element={<GaffersLabDashboard />} />
-            <Route path="modules/:position" element={<GaffersLabModule />} />
-            <Route path="modules/:position/assessment" element={<GaffersLabAssessment />} />
-            <Route path="lessons/:lessonId" element={<GaffersLabLesson />} />
-          </Route>
+          {GAFFERSLAB_OPEN ? (
+            <>
+              <Route path="/gafferslab/auth" element={<GaffersLabAuth />} />
+              <Route path="/gafferslab" element={<GaffersLabLayout />}>
+                <Route index element={<GaffersLabDashboard />} />
+                <Route path="modules/:position" element={<GaffersLabModule />} />
+                <Route path="modules/:position/assessment" element={<GaffersLabAssessment />} />
+                <Route path="lessons/:lessonId" element={<GaffersLabLesson />} />
+              </Route>
+            </>
+          ) : (
+            <Route path="/gafferslab/*" element={<Navigate to="/learn?tab=gafferslab" replace />} />
+          )}
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/privacy" element={<Privacy />} />

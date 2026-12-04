@@ -10,6 +10,9 @@ export type GlAttempt = Pick<
 
 export const PASS_MARK = 85;
 
+/** While false, GaffersLab shows as "coming soon": no applications, sign-in or dashboard. */
+export const GAFFERSLAB_OPEN = false;
+
 export const modulePassed = (attempts: GlAttempt[], moduleId: string) =>
   attempts.some((a) => a.module_id === moduleId && a.passed);
 
