@@ -23,12 +23,13 @@ export type Database = {
           entity_type: string | null
           event: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           notified_emails: string[]
           severity: string
           summary: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           actor_email?: string | null
           category: string
@@ -37,7 +38,7 @@ export type Database = {
           entity_type?: string | null
           event: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           notified_emails?: string[]
           severity?: string
           summary?: string | null
@@ -51,7 +52,7 @@ export type Database = {
           entity_type?: string | null
           event?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           notified_emails?: string[]
           severity?: string
           summary?: string | null
@@ -70,6 +71,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -102,6 +104,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -125,7 +128,7 @@ export type Database = {
       contributor_posts: {
         Row: {
           author_id: string
-          blocks: Json
+          blocks: NonNullable<Json>
           cover_image_url: string | null
           created_at: string
           id: string
@@ -139,9 +142,10 @@ export type Database = {
           updated_at: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           author_id: string
-          blocks?: Json
+          blocks?: NonNullable<Json>
           cover_image_url?: string | null
           created_at?: string
           id?: string
@@ -157,7 +161,7 @@ export type Database = {
         }
         Update: {
           author_id?: string
-          blocks?: Json
+          blocks?: NonNullable<Json>
           cover_image_url?: string | null
           created_at?: string
           id?: string
@@ -186,6 +190,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -226,6 +231,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           course_name: string
@@ -265,6 +271,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -297,6 +304,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -325,6 +333,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -341,6 +350,248 @@ export type Database = {
         }
         Relationships: []
       }
+      gafferslab_attempts: {
+        Row: {
+          correct_count: number
+          id: string
+          module_id: string
+          passed: boolean
+          question_ids: string[]
+          results: NonNullable<Json>
+          score: number
+          started_at: string
+          status: string
+          submitted_at: string | null
+          total: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          correct_count?: number
+          id?: string
+          module_id: string
+          passed?: boolean
+          question_ids?: string[]
+          results?: NonNullable<Json>
+          score?: number
+          started_at?: string
+          status?: string
+          submitted_at?: string | null
+          total?: number
+          user_id: string
+        }
+        Update: {
+          correct_count?: number
+          id?: string
+          module_id?: string
+          passed?: boolean
+          question_ids?: string[]
+          results?: NonNullable<Json>
+          score?: number
+          started_at?: string
+          status?: string
+          submitted_at?: string | null
+          total?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gafferslab_attempts_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "gafferslab_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gafferslab_lesson_progress: {
+        Row: {
+          completed_at: string
+          lesson_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string
+          lesson_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gafferslab_lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "gafferslab_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gafferslab_lessons: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          module_id: string
+          position: number
+          summary: string
+          title: string
+          updated_at: string
+          video_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          module_id: string
+          position?: number
+          summary?: string
+          title: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          module_id?: string
+          position?: number
+          summary?: string
+          title?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gafferslab_lessons_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "gafferslab_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gafferslab_members: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          motivation: string
+          phone: string
+          reviewed_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          motivation?: string
+          phone?: string
+          reviewed_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          motivation?: string
+          phone?: string
+          reviewed_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      gafferslab_modules: {
+        Row: {
+          created_at: string
+          id: string
+          position: number
+          summary: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          position: number
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          position?: number
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      gafferslab_questions: {
+        Row: {
+          accepted_answers: NonNullable<Json>
+          active: boolean
+          correct_index: number | null
+          created_at: string
+          id: string
+          kind: string
+          module_id: string
+          options: NonNullable<Json>
+          prompt: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_answers?: NonNullable<Json>
+          active?: boolean
+          correct_index?: number | null
+          created_at?: string
+          id?: string
+          kind: string
+          module_id: string
+          options?: NonNullable<Json>
+          prompt: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_answers?: NonNullable<Json>
+          active?: boolean
+          correct_index?: number | null
+          created_at?: string
+          id?: string
+          kind?: string
+          module_id?: string
+          options?: NonNullable<Json>
+          prompt?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gafferslab_questions_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "gafferslab_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_items: {
         Row: {
           category: string
@@ -355,6 +606,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -389,6 +641,7 @@ export type Database = {
           rented_out: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           item_id: string
           rented_out?: number
@@ -417,6 +670,7 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           background: string
@@ -460,7 +714,7 @@ export type Database = {
           full_name: string | null
           id: string
           kind: string
-          metadata: Json
+          metadata: NonNullable<Json>
           provider: string
           reference: string
           reservation_id: string | null
@@ -469,6 +723,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -479,7 +734,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           kind: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           provider?: string
           reference: string
           reservation_id?: string | null
@@ -498,7 +753,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           kind?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           provider?: string
           reference?: string
           reservation_id?: string | null
@@ -528,6 +783,7 @@ export type Database = {
           reservation_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -572,6 +828,7 @@ export type Database = {
           unit_label: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -610,37 +867,38 @@ export type Database = {
       }
       rental_amendments: {
         Row: {
-          added_items: Json
+          added_items: NonNullable<Json>
           amount: number
           created_at: string
           id: string
           paid_at: string | null
           reference: string
-          removed_items: Json
+          removed_items: NonNullable<Json>
           reservation_id: string
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          added_items?: Json
+          added_items?: NonNullable<Json>
           amount?: number
           created_at?: string
           id?: string
           paid_at?: string | null
           reference: string
-          removed_items?: Json
+          removed_items?: NonNullable<Json>
           reservation_id: string
           status?: string
           updated_at?: string
         }
         Update: {
-          added_items?: Json
+          added_items?: NonNullable<Json>
           amount?: number
           created_at?: string
           id?: string
           paid_at?: string | null
           reference?: string
-          removed_items?: Json
+          removed_items?: NonNullable<Json>
           reservation_id?: string
           status?: string
           updated_at?: string
@@ -665,7 +923,7 @@ export type Database = {
           full_name: string
           id: string
           id_expiry_date: string | null
-          id_extracted: Json
+          id_extracted: NonNullable<Json>
           id_image_path: string | null
           id_type: string | null
           kyc_status: string
@@ -676,6 +934,7 @@ export type Database = {
           updated_at: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           auto_confidence?: number | null
           auto_decision?: string | null
@@ -685,7 +944,7 @@ export type Database = {
           full_name: string
           id?: string
           id_expiry_date?: string | null
-          id_extracted?: Json
+          id_extracted?: NonNullable<Json>
           id_image_path?: string | null
           id_type?: string | null
           kyc_status?: string
@@ -705,7 +964,7 @@ export type Database = {
           full_name?: string
           id?: string
           id_expiry_date?: string | null
-          id_extracted?: Json
+          id_extracted?: NonNullable<Json>
           id_image_path?: string | null
           id_type?: string | null
           kyc_status?: string
@@ -729,6 +988,7 @@ export type Database = {
           id: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hash: string
@@ -770,11 +1030,11 @@ export type Database = {
           end_date: string | null
           fulfilment_status: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           job_outcome: string | null
           location: string
           paid_at: string | null
-          props: Json
+          props: NonNullable<Json>
           reference: string
           returned_at: string | null
           runner_id: string | null
@@ -786,6 +1046,7 @@ export type Database = {
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_paid?: number
           booking_code?: string | null
@@ -804,11 +1065,11 @@ export type Database = {
           end_date?: string | null
           fulfilment_status?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           job_outcome?: string | null
           location: string
           paid_at?: string | null
-          props?: Json
+          props?: NonNullable<Json>
           reference: string
           returned_at?: string | null
           runner_id?: string | null
@@ -838,11 +1099,11 @@ export type Database = {
           end_date?: string | null
           fulfilment_status?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           job_outcome?: string | null
           location?: string
           paid_at?: string | null
-          props?: Json
+          props?: NonNullable<Json>
           reference?: string
           returned_at?: string | null
           runner_id?: string | null
@@ -881,6 +1142,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           avatar_url?: string | null
@@ -919,6 +1181,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -971,6 +1234,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -994,6 +1258,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1020,6 +1285,7 @@ export type Database = {
           status: string | null
           unit_label: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           image_url?: string | null
@@ -1047,6 +1313,15 @@ export type Database = {
         Returns: boolean
       }
       contributor_is_active: { Args: { _user_id: string }; Returns: boolean }
+      gafferslab_is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      gafferslab_is_member: { Args: { _user_id: string }; Returns: boolean }
+      gafferslab_module_unlocked: {
+        Args: { _module_id: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1055,16 +1330,16 @@ export type Database = {
         Returns: boolean
       }
       increment_post_view: { Args: { _slug: string }; Returns: undefined }
-      is_active_admin: { Args: never; Returns: boolean }
+      is_active_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       rental_next_available: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           available_from: string
           item_id: string
         }[]
       }
       rental_rented_out_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           item_id: string
           qty: number

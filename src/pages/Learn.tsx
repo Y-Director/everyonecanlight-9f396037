@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { FileText, Clapperboard, Play } from "lucide-react";
+import { FileText, Clapperboard, Play, Lightbulb } from "lucide-react";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -7,11 +7,13 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Articles from "@/pages/Articles";
 import Masterclass from "@/pages/Masterclass";
 import Courses from "@/pages/Courses";
+import GaffersLabOverview from "@/pages/gafferslab/GaffersLabOverview";
 
 const learnTabs = [
   { value: "articles", label: "Articles", icon: FileText },
   { value: "masterclass", label: "Masterclass", icon: Clapperboard },
   { value: "courses", label: "Courses", icon: Play },
+  { value: "gafferslab", label: "GaffersLab", icon: Lightbulb },
 ];
 
 const Learn = () => {
@@ -33,7 +35,7 @@ const Learn = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Seo
-        title="Learn Lighting — Articles, Masterclass & Courses"
+        title="Learn Lighting — Articles, Masterclass, Courses & GaffersLab"
         description="Explore lighting articles, practical guides, Shift The Light Masterclass 2027 and video courses for filmmakers and content creators. Exact dates coming soon."
         path="/learn"
         jsonLd={{
@@ -53,15 +55,15 @@ const Learn = () => {
           <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-8">
             <TabsList
               aria-label="Learn sections"
-              className="grid h-auto w-full max-w-xl grid-cols-3 items-end justify-start gap-1 rounded-none bg-transparent p-0 text-foreground/60 sm:gap-2"
+              className="grid h-auto w-full max-w-3xl grid-cols-4 items-end justify-start gap-1 rounded-none bg-transparent p-0 text-foreground/60 sm:gap-2"
             >
               {learnTabs.map(({ value, label, icon: Icon }) => (
                 <TabsTrigger
                   key={value}
                   value={value}
-                  className="relative -mb-px h-14 min-w-0 gap-2 rounded-b-none rounded-t-lg border border-transparent px-2 py-3 text-xs tracking-normal shadow-none transition-colors hover:bg-foreground/5 hover:text-foreground data-[state=active]:border-foreground/15 data-[state=active]:border-b-background data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-6 sm:text-sm"
+                  className="relative -mb-px h-14 min-w-0 gap-2 rounded-b-none rounded-t-lg border border-transparent px-1 py-3 text-xs tracking-normal shadow-none transition-colors hover:bg-foreground/5 hover:text-foreground data-[state=active]:border-foreground/15 data-[state=active]:border-b-background data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-6 sm:text-sm"
                 >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Icon className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
                   {label}
                   <span className="absolute inset-x-5 top-0 h-0.5 bg-action opacity-0 [[data-state=active]_&]:opacity-100" aria-hidden="true" />
                 </TabsTrigger>
@@ -72,6 +74,7 @@ const Learn = () => {
         <TabsContent value="articles" className="mt-0"><Articles embedded /></TabsContent>
         <TabsContent value="masterclass" className="mt-0"><Masterclass embedded /></TabsContent>
         <TabsContent value="courses" className="mt-0"><Courses embedded /></TabsContent>
+        <TabsContent value="gafferslab" className="mt-0"><GaffersLabOverview /></TabsContent>
       </Tabs>
       <SiteFooter />
     </div>

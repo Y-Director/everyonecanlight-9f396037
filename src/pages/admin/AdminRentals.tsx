@@ -14,6 +14,7 @@ import {
   Contact,
   FileText,
   Zap,
+  Lightbulb,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ import TeamSection from "@/components/admin/TeamSection";
 import InventorySection from "@/components/admin/InventorySection";
 import NotificationsSection from "@/components/admin/NotificationsSection";
 import ContributorContentSection from "@/components/admin/ContributorContentSection";
+import GaffersLabSection from "@/components/admin/GaffersLabSection";
 import ContributorAccountsSection from "@/components/admin/ContributorAccountsSection";
 
 type Account = {
@@ -44,13 +46,15 @@ type TabKey =
   | "inventory"
   | "notifications"
   | "contributors"
-  | "contributorAccounts";
+  | "contributorAccounts"
+  | "gafferslab";
 
 const TABS: { key: TabKey; label: string; icon: typeof Package }[] = [
   { key: "admins", label: "Admins", icon: UserCog },
   { key: "contributors", label: "Contributor Content", icon: FileText },
   { key: "contributorAccounts", label: "Contributor Accounts", icon: Users },
   { key: "courses", label: "Courses", icon: GraduationCap },
+  { key: "gafferslab", label: "GaffersLab", icon: Lightbulb },
   { key: "inventory", label: "Inventory", icon: Boxes },
   { key: "operators", label: "Lighting Operators", icon: Zap },
   { key: "masterclass", label: "Masterclass", icon: Users },
@@ -195,6 +199,7 @@ const AdminRentals = () => {
         )}
         {tab === "masterclass" && <MasterclassSection />}
         {tab === "courses" && <CoursesSection />}
+        {tab === "gafferslab" && <GaffersLabSection />}
         {tab === "team" && <TeamSection view="team" />}
         {tab === "operators" && <TeamSection view="operators" />}
         {tab === "inventory" && <InventorySection />}

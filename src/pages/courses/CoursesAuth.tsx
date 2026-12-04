@@ -12,10 +12,22 @@ import { Label } from "@/components/ui/label";
 import Seo from "@/components/Seo";
 
 /** ECL-branded sign-in for the courses portal. */
-const CoursesAuth = ({ embedded = false }: { embedded?: boolean }) => {
+const CoursesAuth = ({
+  embedded = false,
+  defaultNext = "/courses",
+  blurb = "Easy to understand video lessons. Sign in to watch and save your progress.",
+  seoTitle = "Sign in to Courses — Everyone Can Light",
+  seoPath = "/courses/auth",
+}: {
+  embedded?: boolean;
+  defaultNext?: string;
+  blurb?: string;
+  seoTitle?: string;
+  seoPath?: string;
+}) => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = embedded ? "/learn?tab=courses" : params.get("next") || "/courses";
+  const next = embedded ? "/learn?tab=courses" : params.get("next") || defaultNext;
   const { session, loading } = useAuthSession();
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [username, setUsername] = useState("");
@@ -90,9 +102,9 @@ const CoursesAuth = ({ embedded = false }: { embedded?: boolean }) => {
   return (
     <main className={`relative flex ${embedded ? "" : "min-h-screen"} items-center justify-center overflow-hidden bg-background px-6 py-12 sm:py-16 text-foreground`}>
       {!embedded && <Seo
-        title="Sign in to Courses — Everyone Can Light"
+        title={seoTitle}
         description="Sign in to watch Everyone Can Light video lessons and keep your watch progress."
-        path="/courses/auth"
+        path={seoPath}
       />}
       <div
         className="pointer-events-none absolute inset-0 opacity-25"
@@ -123,7 +135,7 @@ const CoursesAuth = ({ embedded = false }: { embedded?: boolean }) => {
         <p className="mt-2 text-sm text-foreground/60">
           {mode === "forgot"
             ? "We'll email you a secure link to set a new password."
-            : "Easy to understand video lessons. Sign in to watch and save your progress."}
+            : blurb}
         </p>
 
         {checkEmail ? (
