@@ -52,7 +52,7 @@ export default function CompanyProject() {
             <h2 id="project-credits" className="text-2xl font-medium">Credits</h2>
             <div>
               <p className="text-sm text-muted-foreground">{project.contribution}</p>
-              <p className="mt-2 text-lg">Everyone Can Light</p>
+              <p className="mt-2 text-lg">EveryoneCanLight</p>
             </div>
             {project.productionCompany && (
               <div><h3 className="text-sm font-medium text-muted-foreground">Production Company</h3><p className="mt-2 text-lg">{project.productionCompany}</p></div>
