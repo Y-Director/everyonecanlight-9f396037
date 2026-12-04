@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const facts = [
-  { value: "3 months", label: "Hands-on programme" },
+  { value: "6 weeks", label: "Intensive programme" },
   { value: "10", label: "Modules" },
   { value: "20", label: "Questions per assessment" },
   { value: "85%", label: "Pass mark to move on" },
@@ -22,7 +22,7 @@ const GaffersLabOverview = () => (
     <p className="text-xs uppercase tracking-[0.2em] text-foreground/50">Powered by Everyone Can Light</p>
     <h2 className="mt-3 max-w-3xl text-4xl font-medium tracking-tight sm:text-5xl">GaffersLab</h2>
     <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/70">
-      A 3-month lighting lab that takes complete beginners to set-ready. No technical experience needed: learn the
+      A 6-week intensive lighting lab that takes complete beginners to set-ready. No technical experience needed: learn the
       full process of lighting, technical setups, controls and working as part of a crew.
     </p>
     <Button asChild size="lg" className="mt-8 rounded-full">

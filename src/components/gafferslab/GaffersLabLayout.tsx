@@ -145,7 +145,7 @@ const GaffersLabLayout = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Seo title="GaffersLab — Powered by Everyone Can Light" description="GaffersLab is a 3-month lighting lab for beginners, powered by Everyone Can Light." path="/gafferslab" />
+      <Seo title="GaffersLab — Powered by Everyone Can Light" description="GaffersLab is a 6-week intensive lighting lab for beginners, powered by Everyone Can Light." path="/gafferslab" />
       <header className="sticky top-0 z-20 border-b border-foreground/10 bg-background">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
           <Link to="/gafferslab" className="flex shrink-0 flex-col leading-tight">
