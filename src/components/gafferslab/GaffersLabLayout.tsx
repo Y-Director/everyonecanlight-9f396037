@@ -3,7 +3,6 @@ import { Link, Navigate, Outlet, useOutletContext, useParams } from "react-route
 import { useQueryClient } from "@tanstack/react-query";
 import { Clock, Loader2, LogOut } from "lucide-react";
 import { toast } from "sonner";
-import logo from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { useGaffersLabData, useGaffersLabMember, type GaffersLabData } from "@/hooks/useGaffersLab";
@@ -55,7 +54,7 @@ const ApplicationForm = ({ userId, email, suggestedName }: { userId: string; ema
     <Centered>
       <h1 className="text-3xl font-medium tracking-tight">Apply to GaffersLab</h1>
       <p className="mt-2 text-sm leading-relaxed text-foreground/60">
-        Tell us a little about yourself. The ECL team reviews every application before the programme opens for you.
+        Tell us a little about yourself. Every application is reviewed before the programme opens for you.
       </p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         <div className="space-y-2">
@@ -67,7 +66,7 @@ const ApplicationForm = ({ userId, email, suggestedName }: { userId: string; ema
           <Input id="gl-phone" required type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="gl-why">Why do you want to join the ECL team?</Label>
+          <Label htmlFor="gl-why">Why do you want to join GaffersLab?</Label>
           <Textarea id="gl-why" rows={5} maxLength={1500} value={motivation} onChange={(e) => setMotivation(e.target.value)} />
         </div>
         <Button type="submit" disabled={busy} className="w-full rounded-full">
@@ -126,7 +125,7 @@ const GaffersLabLayout = () => {
         <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-foreground/10"><Clock className="h-4 w-4" /></span>
         <h1 className="mt-4 text-3xl font-medium tracking-tight">Application received</h1>
         <p className="mt-2 leading-relaxed text-foreground/60">
-          Thanks, {member.data.full_name}. The ECL team is reviewing your application. Once you are approved, your modules will appear here.
+          Thanks, {member.data.full_name}. The GaffersLab team is reviewing your application. Once you are approved, your modules will appear here.
         </p>
       </Centered>
     );
@@ -135,7 +134,7 @@ const GaffersLabLayout = () => {
       <Centered>
         <h1 className="text-3xl font-medium tracking-tight">Not this time</h1>
         <p className="mt-2 leading-relaxed text-foreground/60">
-          Your application was not accepted for this intake. You are welcome to keep learning through our articles and courses.
+          Your application was not accepted for this intake. You are welcome to keep learning through the free articles and courses from Everyone Can Light.
         </p>
         <Button asChild variant="outline" className="mt-6 w-fit rounded-full"><Link to="/learn">Go to Learn</Link></Button>
       </Centered>
@@ -146,12 +145,12 @@ const GaffersLabLayout = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Seo title="GaffersLab — Everyone Can Light" description="The Everyone Can Light learning internship dashboard." path="/gafferslab" />
+      <Seo title="GaffersLab — Powered by Everyone Can Light" description="GaffersLab is a 3-month lighting lab for beginners, powered by Everyone Can Light." path="/gafferslab" />
       <header className="sticky top-0 z-20 border-b border-foreground/10 bg-background">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
-          <Link to="/gafferslab" className="flex shrink-0 items-center gap-2">
-            <img src={logo} alt="Everyone Can Light logo" className="h-8 w-8 rounded-md object-contain" />
-            <span className="font-semibold">GaffersLab</span>
+          <Link to="/gafferslab" className="flex shrink-0 flex-col leading-tight">
+            <span className="text-lg font-semibold tracking-tight">GaffersLab</span>
+            <span className="text-[11px] text-foreground/50">Powered by Everyone Can Light</span>
           </Link>
           <div className="flex min-w-0 items-center gap-3 sm:gap-5">
             {progress && (

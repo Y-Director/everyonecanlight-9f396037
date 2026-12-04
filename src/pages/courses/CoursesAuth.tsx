@@ -18,7 +18,11 @@ const CoursesAuth = ({
   blurb = "Easy to understand video lessons. Sign in to watch and save your progress.",
   seoTitle = "Sign in to Courses — Everyone Can Light",
   seoPath = "/courses/auth",
+  brandName,
+  brandNote,
 }: {
+  brandName?: string;
+  brandNote?: string;
   embedded?: boolean;
   defaultNext?: string;
   blurb?: string;
@@ -125,8 +129,17 @@ const CoursesAuth = ({
           Back to home page
         </Link>}
         <div className="mb-8 flex items-center gap-2">
-          <img src={logo} alt="Everyone Can Light logo" className="h-9 w-9 rounded-md object-contain" />
-          <span className="font-semibold">Everyone Can Light</span>
+          {brandName ? (
+            <span className="flex flex-col leading-tight">
+              <span className="text-lg font-semibold tracking-tight">{brandName}</span>
+              {brandNote && <span className="text-xs text-foreground/50">{brandNote}</span>}
+            </span>
+          ) : (
+            <>
+              <img src={logo} alt="Everyone Can Light logo" className="h-9 w-9 rounded-md object-contain" />
+              <span className="font-semibold">Everyone Can Light</span>
+            </>
+          )}
         </div>
 
         <h1 className="text-3xl font-medium tracking-tight">
