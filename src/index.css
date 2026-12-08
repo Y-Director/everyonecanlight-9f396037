@@ -24,6 +24,8 @@ All colors MUST be HSL.
 
     /* High-visibility success/confirmation text on dark surfaces (#f3ff9b) */
     --ux-success: 71 100% 80%;
+    --starlight-hat-fabric: 354 82% 48%;
+    --starlight-hat-trim: 0 0% 100%;
 
     /* Landing page bands */
     --band-soft-lime: 75 80% 94%;
@@ -151,6 +153,9 @@ All colors MUST be HSL.
 
 
 /* Starlight mascot micro-interactions */
+.starlight-hat-fabric { fill: hsl(var(--starlight-hat-fabric)); }
+.starlight-hat-trim { fill: hsl(var(--starlight-hat-trim)); }
+
 @keyframes starlight-bounce {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   30% { transform: translateY(-8px) rotate(-6deg); }

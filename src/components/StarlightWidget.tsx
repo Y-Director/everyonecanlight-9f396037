@@ -3,7 +3,10 @@ import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { RotateCcw, X } from "lucide-react";
-import starlight from "@/assets/starlight.png.asset.json";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { StarlightAvatar } from "@/components/StarlightAvatar";
+import { isStarlightChristmas, shouldWelcomeVisitor, STARLIGHT_WELCOME_KEY } from "@/lib/starlightWelcome";
 import { cn } from "@/lib/utils";
 import {
   Conversation,
@@ -72,6 +75,8 @@ const StarlightWidget = () => {
   const [input, setInput] = useState("");
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [christmas, setChristmas] = useState(() => isStarlightChristmas());
+  const welcomedRef = useRef(false);
   const dragRef = useRef<{ moved: boolean }>({ moved: false });
   const panelRef = useRef<HTMLDivElement | null>(null);
   const focusInput = () =>
@@ -88,6 +93,34 @@ const StarlightWidget = () => {
   });
 
   const busy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setChristmas(isStarlightChristmas()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let welcomed = welcomedRef.current;
+    try {
+      welcomed ||= sessionStorage.getItem(STARLIGHT_WELCOME_KEY) === "1";
+    } catch { /* The greeting still works when browser storage is unavailable. */ }
+    if (!shouldWelcomeVisitor(pathname, welcomed)) return;
+    const timer = window.setTimeout(() => {
+      welcomedRef.current = true;
+      try { sessionStorage.setItem(STARLIGHT_WELCOME_KEY, "1"); } catch { /* Use the in-memory guard. */ }
+      toast("Hey creator, welcome! I’m Starlight.", {
+        id: "starlight-welcome",
+        position: "top-right",
+        description: "Take a look around—discover lighting gear, explore our work, or learn something new. I’m here if you need a hand.",
+        icon: <StarlightAvatar christmas={isStarlightChristmas()} className="h-8 w-8" />,
+        classNames: { icon: "!h-8 !w-8 !mr-2 !self-start" },
+        duration: 10000,
+        closeButton: true,
+        action: { label: "Ask Starlight", onClick: () => setOpen(true) },
+      });
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
 
   useEffect(() => {
     if (open) {
@@ -188,7 +221,8 @@ const StarlightWidget = () => {
         )}
         style={pos ? { left: pos.x, top: pos.y } : undefined}
       >
-        <button
+        <Button
+          variant="ghost"
           type="button"
           aria-label="Chat with Starlight (drag to move)"
           title="Drag me anywhere"
@@ -196,20 +230,19 @@ const StarlightWidget = () => {
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           className={cn(
-            "group relative h-16 w-16 shrink-0 touch-none rounded-full outline-none transition-transform duration-300",
+            "group relative h-16 w-16 shrink-0 touch-none rounded-full p-0 hover:bg-transparent outline-none transition-transform duration-300",
             "hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
             dragging ? "scale-105 cursor-grabbing" : "cursor-grab",
             !open && !dragging && "starlight-bounce",
           )}
         >
           <span className="absolute inset-0 rounded-full bg-[#ddff35]/25 blur-xl starlight-glow" />
-          <img
-            src={starlight.url}
+          <StarlightAvatar
+            christmas={christmas}
             alt="Starlight, the Everyone Can Light AI lighting companion"
             className="relative h-16 w-16 select-none object-contain group-hover:starlight-dance"
-            draggable={false}
           />
-        </button>
+        </Button>
 
         {hovered && !open && !dragging && (
           <div className="mb-2 max-w-[15rem] animate-in fade-in slide-in-from-left-2 rounded-2xl border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-lg">
@@ -230,7 +263,7 @@ const StarlightWidget = () => {
         >
 
           <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-            <img src={starlight.url} alt="" className="h-9 w-9 object-contain starlight-eyes" />
+            <StarlightAvatar christmas={christmas} className="h-9 w-9 starlight-eyes" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">Starlight</p>
               <p className="truncate text-xs text-muted-foreground">Your AI lighting companion</p>

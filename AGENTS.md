@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Starlight's seasonal avatar is shared by its launcher, chat header and welcome toast; date and session eligibility live in a tested helper to keep the December window consistent.
+
 - Keep portfolio slugs, summaries, credits, media, and original destination links in `src/data/companyProjects.ts`; the Company grid and individual project pages share this source to prevent mismatched content.
 - Render collaborator credits and behind-the-scenes galleries only when supplied; never relabel unrelated production imagery as a project's behind-the-scenes photos.
 - Learn embeds the existing Articles, Masterclass, and Courses pages with their standalone chrome disabled; share content and keep standalone links and course sign-in intact.
