@@ -49,7 +49,7 @@ export const courseVideos: CourseVideo[] = [
     tags: ["Quick Tips", "Shorts"],
     description:
       "Learn the common light-placement mistakes that flatten a subject or create distracting shadows, and how to correct them.",
-    access: "free",
+    access: "paid",
     streamId: "bc65715ce3680a8778b18ffe6c52a05e",
     poster: lightingPlacementPoster.url,
     duration: "Short",
