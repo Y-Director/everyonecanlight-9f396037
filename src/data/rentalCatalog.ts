@@ -381,7 +381,7 @@ const RAW: Raw[] = [
   ["Combo Stand / Turtle Base Stand", 20000, "Stands & Grip"],
   ["Grid Clamp / Matthellini Clamp", 3000, "Stands & Grip"],
   ["Silver Light stand", 3000, "Stands & Grip"],
-  ["Sandbag 10kg", 500, "Stands & Grip"],
+  ["Sandbag", 500, "Stands & Grip"],
   ["Super Clamp with Stud", 2000, "Stands & Grip"],
 
   // ACCESSORIES (power & support that pair with lights)
