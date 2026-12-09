@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { ArrowLeft, Home, LogOut } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/logo.png";
 import { STUDIO_NAME } from "@/data/courses";
@@ -49,44 +49,63 @@ const CoursesTopBar = ({ session }: { session: Session | null }) => {
           <span className="text-sm font-semibold md:text-base">{STUDIO_NAME}</span>
         </Link>
 
-        {!session && (
-          <Link to="/courses/auth?next=/courses" className="rounded-full border border-foreground/15 px-4 py-2 text-sm hover:bg-foreground/5">
-            Sign in
-          </Link>
-        )}
-        {session && (
-          <div className="relative" ref={wrap}>
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-label="Your account"
-              className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-[hsl(var(--surface))] text-xs font-semibold"
+        <div className="flex items-center gap-1 sm:gap-3">
+          <nav aria-label="Studio navigation" className="flex items-center gap-1">
+            <Link
+              to="/learn?tab=courses"
+              className="inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-xs text-foreground/65 transition-colors hover:bg-foreground/5 hover:text-foreground sm:px-3 sm:text-sm"
             >
-              {avatar ? (
-                <img src={avatar} alt={name} className="h-full w-full object-cover" />
-              ) : (
-                initials(name)
-              )}
-            </button>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span><span className="hidden sm:inline">Back to </span>Learn</span>
+            </Link>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-xs text-foreground/65 transition-colors hover:bg-foreground/5 hover:text-foreground sm:px-3 sm:text-sm"
+            >
+              <Home className="h-4 w-4" aria-hidden="true" />
+              <span><span className="hidden sm:inline">ECL </span>Home</span>
+            </Link>
+          </nav>
 
-            {open && (
-              <div className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-foreground/10 bg-[hsl(var(--surface))] shadow-2xl">
-                <div className="px-4 py-3">
-                  <p className="truncate text-sm font-medium">{name}</p>
-                  <p className="truncate text-xs text-foreground/55">{session.user.email}</p>
+          {!session && (
+            <Link to="/courses/auth?next=/courses" className="rounded-full border border-foreground/15 px-3 py-2 text-xs hover:bg-foreground/5 sm:px-4 sm:text-sm">
+              Sign in
+            </Link>
+          )}
+          {session && (
+            <div className="relative" ref={wrap}>
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                aria-label="Your account"
+                className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-[hsl(var(--surface))] text-xs font-semibold"
+              >
+                {avatar ? (
+                  <img src={avatar} alt={name} className="h-full w-full object-cover" />
+                ) : (
+                  initials(name)
+                )}
+              </button>
+
+              {open && (
+                <div className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-foreground/10 bg-[hsl(var(--surface))] shadow-2xl">
+                  <div className="px-4 py-3">
+                    <p className="truncate text-sm font-medium">{name}</p>
+                    <p className="truncate text-xs text-foreground/55">{session.user.email}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => supabase.auth.signOut()}
+                    className="flex w-full items-center gap-2 border-t border-foreground/10 px-4 py-3 text-left text-sm hover:bg-foreground/5"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    Sign out
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => supabase.auth.signOut()}
-                  className="flex w-full items-center gap-2 border-t border-foreground/10 px-4 py-3 text-left text-sm hover:bg-foreground/5"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  Sign out
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
