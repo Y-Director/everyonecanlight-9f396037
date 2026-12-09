@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CirclePlay, Play, Search, X } from "lucide-react";
+import { Play, Search, X } from "lucide-react";
 import Seo from "@/components/Seo";
 import CoursesTopBar from "@/components/courses/CoursesTopBar";
 import crownAsset from "@/assets/courses/course-crown.png.asset.json";
@@ -158,11 +158,11 @@ const Courses = ({ embedded = false }: { embedded?: boolean }) => {
                       aria-label={v.access === "free" ? "Free" : "Premium"}
                       role="img"
                     >
-                      {v.access === "free" ? (
-                        <CirclePlay className="h-4 w-4" aria-hidden="true" />
-                      ) : (
-                        <img src={crownAsset.url} alt="" className="h-3 w-3 object-contain" />
-                      )}
+                      <img
+                        src={crownAsset.url}
+                        alt=""
+                        className={`h-3 w-3 object-contain ${v.access === "free" ? "grayscale brightness-150" : ""}`}
+                      />
                     </span>
                     {progress > 0 && (
                       <span className="absolute inset-x-0 bottom-0 h-1 bg-white/20" aria-hidden="true">
