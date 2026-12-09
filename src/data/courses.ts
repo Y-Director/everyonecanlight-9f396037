@@ -2,7 +2,7 @@ import standoutPoster from "@/assets/courses/standout-from-background.png.asset.
 import lightingPlacementPoster from "@/assets/courses/lighting-placement-mistakes.png.asset.json";
 
 /** Visitor-facing name of the video and setup-diagram platform (routes stay /courses). */
-export const STUDIO_NAME = "ECL Studio";
+export const STUDIO_NAME = "Studio";
 
 export type CourseVideo = {
   slug: string;
