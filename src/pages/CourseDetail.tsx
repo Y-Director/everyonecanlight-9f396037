@@ -6,7 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 import SignInGate from "@/components/SignInGate";
 import { useAuthSession } from "@/hooks/useAuthSession";
-import { findCourseVideo, posterFor, STREAM_CUSTOMER_CODE } from "@/data/courses";
+import { findCourseVideo, posterFor, STREAM_CUSTOMER_CODE, STUDIO_NAME } from "@/data/courses";
 
 const CourseDetail = () => {
   const { slug = "" } = useParams();
@@ -60,7 +60,7 @@ const CourseDetail = () => {
         <main className="flex-1 px-8 py-24 max-w-[900px] mx-auto w-full text-center">
           <h1 className="text-3xl font-medium">Lesson not found</h1>
           <Link to="/courses" className="mt-6 inline-block text-sm underline underline-offset-4">
-            Back to courses
+            Back to {STUDIO_NAME}
           </Link>
         </main>
         <SiteFooter />
@@ -106,7 +106,7 @@ const CourseDetail = () => {
 
       <div className="relative z-10 flex flex-col min-h-screen">
         <Seo
-          title={`${video.title} — Lighting Course`}
+          title={`${video.title} — ${STUDIO_NAME}`}
           description={video.description}
           path={`/courses/${video.slug}`}
           jsonLd={{
@@ -126,7 +126,7 @@ const CourseDetail = () => {
             className="inline-flex items-center gap-2 text-sm text-foreground/60 hover:text-foreground transition"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            All courses
+            {STUDIO_NAME}
           </Link>
 
           <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-foreground/80">

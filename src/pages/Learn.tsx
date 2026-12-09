@@ -7,13 +7,14 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Articles from "@/pages/Articles";
 import Masterclass from "@/pages/Masterclass";
 import Courses from "@/pages/Courses";
+import { STUDIO_NAME } from "@/data/courses";
 import { GAFFERSLAB_OPEN } from "@/lib/gafferslab";
 import GaffersLabOverview from "@/pages/gafferslab/GaffersLabOverview";
 
 const learnTabs = [
   { value: "articles", label: "Articles", icon: FileText },
+  { value: "courses", label: STUDIO_NAME, icon: Play },
   { value: "masterclass", label: "Masterclass", icon: Clapperboard },
-  { value: "courses", label: "Courses", icon: Play },
   { value: "gafferslab", label: "GaffersLab", icon: Lightbulb },
 ];
 
@@ -36,15 +37,15 @@ const Learn = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Seo
-        title="Learn Lighting — Articles, Masterclass, Courses & GaffersLab"
-        description="Explore lighting articles, practical guides, Shift The Light Masterclass 2027 and video courses for filmmakers and content creators. Exact dates coming soon."
+        title={`Learn Lighting — Articles, ${STUDIO_NAME}, Masterclass & GaffersLab`}
+        description={`Explore lighting articles, practical guides, ${STUDIO_NAME} video lessons and setups, and Shift The Light Masterclass 2027 for filmmakers and content creators. Exact dates coming soon.`}
         path="/learn"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           name: "Learn Lighting",
           url: "https://everyonecanlight.co/learn",
-          about: "Lighting articles, masterclasses and courses for creators",
+          about: "Lighting articles, video lessons, setups and masterclasses for creators",
         }}
       />
       <SiteNav />
@@ -76,8 +77,8 @@ const Learn = () => {
           </div>
         </div>
         <TabsContent value="articles" className="mt-0"><Articles embedded /></TabsContent>
-        <TabsContent value="masterclass" className="mt-0"><Masterclass embedded /></TabsContent>
         <TabsContent value="courses" className="mt-0"><Courses embedded /></TabsContent>
+        <TabsContent value="masterclass" className="mt-0"><Masterclass embedded /></TabsContent>
         <TabsContent value="gafferslab" className="mt-0"><GaffersLabOverview /></TabsContent>
       </Tabs>
       <SiteFooter />

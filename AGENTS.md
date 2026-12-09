@@ -8,3 +8,4 @@
 - GaffersLab question answers never reach the browser: `gafferslab_questions` is admin-only and the `gafferslab-assessment` function picks, serves and marks questions; attempts are written only by that function so scores cannot be forged.
 - GaffersLab marking, pass mark and question selection live in `supabase/functions/gafferslab-assessment/marking.ts` (pure, tested from `src/test`); module unlocking is enforced in the database by `gafferslab_module_unlocked`, with `src/lib/gafferslab.ts` mirroring it for display only.
 - GaffersLab public access is gated by `GAFFERSLAB_OPEN` in `src/lib/gafferslab.ts`; while false, `/gafferslab/*` redirects to the Learn tab and no apply/sign-in entry is shown, so opening the programme is a one-line change.
+- The visitor-facing name of the Courses platform is `STUDIO_NAME` in `src/data/courses.ts`; routes, tab value and file names stay `courses` so links and saved progress keep working when the name changes.

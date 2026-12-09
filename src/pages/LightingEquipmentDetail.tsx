@@ -131,7 +131,7 @@ const LightingEquipmentDetail = () => {
                   to="/learn"
                   className="mt-6 inline-block text-sky-600 hover:text-sky-700 underline-offset-2 hover:underline"
                 >
-                  See Related Courses
+                  See Related Lessons
                 </Link>
               </div>
             </div>

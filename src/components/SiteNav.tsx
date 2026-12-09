@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ChevronDown } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { STUDIO_NAME } from "@/data/courses";
 
 type Variant = "dark" | "light";
 
@@ -14,8 +15,8 @@ const links = [
 
 const learnItems = [
   { to: "/learn", label: "Articles" },
+  { to: "/learn?tab=courses", label: STUDIO_NAME },
   { to: "/learn?tab=masterclass", label: "Masterclass" },
-  { to: "/learn?tab=courses", label: "Courses" },
 ];
 
 interface SiteNavProps {

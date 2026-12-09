@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/logo.png";
+import { STUDIO_NAME } from "@/data/courses";
 import { supabase } from "@/integrations/supabase/client";
 
 const initials = (name: string) =>
@@ -45,7 +46,7 @@ const CoursesTopBar = ({ session }: { session: Session | null }) => {
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 py-3 md:px-8">
         <Link to="/courses" className="flex items-center gap-2">
           <img src={logo} alt="Everyone Can Light logo" className="h-8 w-8 rounded-md object-contain" />
-          <span className="text-sm font-semibold md:text-base">Courses</span>
+          <span className="text-sm font-semibold md:text-base">{STUDIO_NAME}</span>
         </Link>
 
         {session && (

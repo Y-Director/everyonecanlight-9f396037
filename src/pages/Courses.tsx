@@ -4,7 +4,7 @@ import { Loader2, Play } from "lucide-react";
 import Seo from "@/components/Seo";
 import CoursesTopBar, { displayNameOf } from "@/components/courses/CoursesTopBar";
 import crownAsset from "@/assets/courses/course-crown.png.asset.json";
-import { courseVideos, posterFor } from "@/data/courses";
+import { courseVideos, posterFor, STUDIO_NAME } from "@/data/courses";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import CoursesAuth from "@/pages/courses/CoursesAuth";
 
@@ -39,13 +39,13 @@ const Courses = ({ embedded = false }: { embedded?: boolean }) => {
 
       <div className={`relative z-10 flex ${embedded ? "" : "min-h-screen"} flex-col`}>
         {!embedded && <Seo
-          title="Lighting Courses — Video Lessons for Creators"
+          title={`${STUDIO_NAME} — Lighting Video Lessons for Creators`}
           description="Watch practical lighting video lessons from real productions: quick tips, shorts and full course modules for filmmakers, photographers and creators."
           path="/courses"
           jsonLd={{
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "Lighting Courses",
+            name: STUDIO_NAME,
             url: "https://everyonecanlight.co/courses",
             hasPart: courseVideos.map((v) => ({
               "@type": "VideoObject",

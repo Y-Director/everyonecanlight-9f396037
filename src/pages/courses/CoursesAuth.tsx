@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
+import { STUDIO_NAME } from "@/data/courses";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuthSession } from "@/hooks/useAuthSession";
@@ -16,7 +17,7 @@ const CoursesAuth = ({
   embedded = false,
   defaultNext = "/courses",
   blurb = "Easy to understand video lessons. Sign in to watch and save your progress.",
-  seoTitle = "Sign in to Courses — Everyone Can Light",
+  seoTitle = `Sign in to ${STUDIO_NAME} — Everyone Can Light`,
   seoPath = "/courses/auth",
   brandName,
   brandNote,
