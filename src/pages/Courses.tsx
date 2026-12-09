@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Play, Search, X } from "lucide-react";
+import { CirclePlay, Play, Search, X } from "lucide-react";
 import Seo from "@/components/Seo";
 import CoursesTopBar from "@/components/courses/CoursesTopBar";
 import crownAsset from "@/assets/courses/course-crown.png.asset.json";
@@ -152,11 +152,18 @@ const Courses = ({ embedded = false }: { embedded?: boolean }) => {
                         <Play className="h-4 w-4 translate-x-px fill-current" />
                       </span>
                     </span>
-                    {v.access === "paid" && (
-                      <span className="absolute bottom-3 left-3 grid h-7 w-7 place-items-center rounded-full bg-black/70 backdrop-blur-sm" title="Premium">
-                        <img src={crownAsset.url} alt="Premium" className="h-3 w-3 object-contain" />
-                      </span>
-                    )}
+                    <span
+                      className="absolute bottom-3 left-3 grid h-7 w-7 place-items-center rounded-full bg-background/85 text-[hsl(var(--cta))] backdrop-blur-sm"
+                      title={v.access === "free" ? "Free" : "Premium"}
+                      aria-label={v.access === "free" ? "Free" : "Premium"}
+                      role="img"
+                    >
+                      {v.access === "free" ? (
+                        <CirclePlay className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <img src={crownAsset.url} alt="" className="h-3 w-3 object-contain" />
+                      )}
+                    </span>
                     {progress > 0 && (
                       <span className="absolute inset-x-0 bottom-0 h-1 bg-white/20" aria-hidden="true">
                         <span className="block h-full bg-[hsl(var(--cta))]" style={{ width: `${progress}%` }} />
@@ -164,7 +171,7 @@ const Courses = ({ embedded = false }: { embedded?: boolean }) => {
                     )}
                   </span>
                   <span className="mt-3 block text-xs text-foreground/60">
-                    {[...v.tags, v.access === "free" ? "Free" : "Premium"].join(" · ")}
+                    {v.tags.join(" · ")}
                   </span>
                   <span className="mt-1 block text-base font-medium leading-snug">{v.title}</span>
                 </Link>

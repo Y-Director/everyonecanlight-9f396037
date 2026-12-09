@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { FileText, Clapperboard, Play, Lightbulb } from "lucide-react";
+import { FileText, Clapperboard, MonitorPlay, Lightbulb } from "lucide-react";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -13,7 +13,7 @@ import GaffersLabOverview from "@/pages/gafferslab/GaffersLabOverview";
 
 const learnTabs = [
   { value: "articles", label: "Articles", icon: FileText },
-  { value: "courses", label: STUDIO_NAME, icon: Play },
+  { value: "courses", label: STUDIO_NAME, icon: MonitorPlay },
   { value: "masterclass", label: "Masterclass", icon: Clapperboard },
   { value: "gafferslab", label: "GaffersLab", icon: Lightbulb },
 ];
