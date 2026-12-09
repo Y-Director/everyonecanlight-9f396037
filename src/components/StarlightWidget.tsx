@@ -111,9 +111,15 @@ const StarlightWidget = () => {
       toast("Hey creator, welcome! I’m Starlight.", {
         id: "starlight-welcome",
         position: "top-right",
-        description: "Take a look around—discover lighting gear, explore our work, or learn something new. I’m here if you need a hand.",
+        description: "Take a look around, rent lighting gear and learn something new. I’m here if you need a hand",
         icon: <StarlightAvatar christmas={isStarlightChristmas()} className="h-8 w-8" />,
-        classNames: { icon: "!h-8 !w-8 !mr-2 !self-start" },
+        classNames: {
+          toast: "font-sans",
+          title: "font-sans",
+          description: "font-sans",
+          actionButton: "font-sans",
+          icon: "!h-8 !w-8 !mr-2 !self-start",
+        },
         duration: 10000,
         closeButton: true,
         action: { label: "Ask Starlight", onClick: () => setOpen(true) },
