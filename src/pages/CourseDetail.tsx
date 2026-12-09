@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Loader2 } from "lucide-react";
+import { canGuestWatch, readGuestViews, recordGuestView, writeGuestViews, GUEST_VIEW_LIMIT } from "@/lib/studioAccess";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -15,6 +16,17 @@ const CourseDetail = () => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const streamRef = useRef<any>();
   const [resumeAt, setResumeAt] = useState(0);
+  const isPaid = video?.access === "paid";
+  // Decided once per lesson so the player does not flip while the visitor watches.
+  const guestAllowed = useMemo(
+    () => (video ? canGuestWatch(readGuestViews(), video.slug, Date.now()) : false),
+    [video],
+  );
+
+  useEffect(() => {
+    if (!video || loading || session || isPaid || !guestAllowed) return;
+    writeGuestViews(recordGuestView(readGuestViews(), video.slug, Date.now()));
+  }, [video, loading, session, isPaid, guestAllowed]);
 
   useEffect(() => {
     if (!video || !session) return;
@@ -146,7 +158,14 @@ const CourseDetail = () => {
               <div className="aspect-video w-full grid place-items-center rounded-2xl border border-foreground/10 bg-[hsl(var(--surface))]">
                 <Loader2 className="h-5 w-5 animate-spin text-foreground/50" />
               </div>
-            ) : !session ? (
+            ) : isPaid && session ? (
+              <div className="rounded-2xl border border-foreground/10 bg-[hsl(var(--surface))] p-10 text-center">
+                <p className="text-lg font-medium">Premium plans are opening soon</p>
+                <p className="mt-2 text-sm text-foreground/60">
+                  This is a premium lesson. We will let you know as soon as you can subscribe.
+                </p>
+              </div>
+            ) : !session && (isPaid || !guestAllowed) ? (
               <div className="relative overflow-hidden rounded-2xl border border-foreground/10">
                 <img
                   src={posterFor(video)}
@@ -155,7 +174,14 @@ const CourseDetail = () => {
                   aria-hidden="true"
                 />
                 <div className="relative grid place-items-center bg-background/85 px-5 py-12 backdrop-blur-sm">
-                  <SignInGate blurb="This lesson is free to watch — sign in to unlock it." />
+                  <SignInGate
+                    title={isPaid ? "Sign in to subscribe" : "Sign in to keep watching"}
+                    blurb={
+                      isPaid
+                        ? "This is a premium lesson. Sign in to subscribe and unlock it."
+                        : `You have watched ${GUEST_VIEW_LIMIT} lessons in the last 24 hours. Sign in for free to keep going.`
+                    }
+                  />
                 </div>
               </div>
             ) : hasSource ? (

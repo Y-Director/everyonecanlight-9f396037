@@ -5,6 +5,7 @@
 - Keep portfolio slugs, summaries, credits, media, and original destination links in `src/data/companyProjects.ts`; the Company grid and individual project pages share this source to prevent mismatched content.
 - Render collaborator credits and behind-the-scenes galleries only when supplied; never relabel unrelated production imagery as a project's behind-the-scenes photos.
 - Learn embeds the existing Articles, Masterclass, and Courses pages with their standalone chrome disabled; share content and keep standalone links and course sign-in intact.
+- ECL Studio browsing is public; sign-in is asked only on the lesson page, for paid items or past the signed-out viewing limit, whose numbers and logic live in `src/lib/studioAccess.ts` (pure, tested) so the rule is defined once.
 - GaffersLab question answers never reach the browser: `gafferslab_questions` is admin-only and the `gafferslab-assessment` function picks, serves and marks questions; attempts are written only by that function so scores cannot be forged.
 - GaffersLab marking, pass mark and question selection live in `supabase/functions/gafferslab-assessment/marking.ts` (pure, tested from `src/test`); module unlocking is enforced in the database by `gafferslab_module_unlocked`, with `src/lib/gafferslab.ts` mirroring it for display only.
 - GaffersLab public access is gated by `GAFFERSLAB_OPEN` in `src/lib/gafferslab.ts`; while false, `/gafferslab/*` redirects to the Learn tab and no apply/sign-in entry is shown, so opening the programme is a one-line change.

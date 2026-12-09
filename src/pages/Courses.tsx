@@ -1,46 +1,57 @@
-import { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Loader2, Play } from "lucide-react";
+import { useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Play, Search, X } from "lucide-react";
 import Seo from "@/components/Seo";
-import CoursesTopBar, { displayNameOf } from "@/components/courses/CoursesTopBar";
+import CoursesTopBar from "@/components/courses/CoursesTopBar";
 import crownAsset from "@/assets/courses/course-crown.png.asset.json";
 import { courseVideos, posterFor, STUDIO_NAME } from "@/data/courses";
 import { useAuthSession } from "@/hooks/useAuthSession";
-import CoursesAuth from "@/pages/courses/CoursesAuth";
 
 const progressFor = (userId: string | undefined, slug: string) => {
-  if (typeof window === "undefined") return 0;
-  const stored = Number(window.localStorage.getItem(`course-progress:${userId ?? "guest"}:${slug}`));
+  if (typeof window === "undefined" || !userId) return 0;
+  const stored = Number(window.localStorage.getItem(`course-progress:${userId}:${slug}`));
   return Number.isFinite(stored) ? Math.min(100, Math.max(0, stored)) : 0;
 };
 
-/** Courses portal dashboard — lessons only, behind sign-in. */
+const accessFilters = [
+  { value: "all", label: "All" },
+  { value: "free", label: "Free" },
+  { value: "paid", label: "Premium" },
+] as const;
+
+/** ECL Studio — open, searchable library of lessons. Sign-in is only asked on the lesson page. */
 const Courses = ({ embedded = false }: { embedded?: boolean }) => {
-  const { session, loading } = useAuthSession();
-  const navigate = useNavigate();
+  const { session } = useAuthSession();
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const access = accessFilters.some((f) => f.value === params.get("access")) ? params.get("access")! : "all";
 
-  useEffect(() => {
-    if (!embedded && !loading && !session) navigate("/courses/auth?next=/courses", { replace: true });
-  }, [embedded, loading, session, navigate]);
+  const setParam = (key: string, value: string) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
 
-  if (embedded && !loading && !session) return <CoursesAuth embedded />;
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return courseVideos.filter(
+      (v) =>
+        (access === "all" || v.access === access) &&
+        (!q || [v.title, v.description, ...v.tags].join(" ").toLowerCase().includes(q)),
+    );
+  }, [query, access]);
 
   return (
-    <div className={`relative ${embedded ? "" : "min-h-screen"} overflow-hidden bg-background text-foreground`}>
-      <div
-        className="pointer-events-none absolute inset-0 opacity-25"
-        style={{
-          backgroundImage:
-            "linear-gradient(hsl(var(--grid-line)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--grid-line)) 1px, transparent 1px)",
-          backgroundSize: "120px 120px",
-        }}
-        aria-hidden="true"
-      />
-
-      <div className={`relative z-10 flex ${embedded ? "" : "min-h-screen"} flex-col`}>
-        {!embedded && <Seo
+    <div className={`${embedded ? "" : "min-h-screen"} bg-background text-foreground`}>
+      {!embedded && (
+        <Seo
           title={`${STUDIO_NAME} — Lighting Video Lessons for Creators`}
-          description="Watch practical lighting video lessons from real productions: quick tips, shorts and full course modules for filmmakers, photographers and creators."
+          description="Watch practical lighting video lessons from real productions: quick tips, shorts and full lessons for filmmakers, photographers and creators."
           path="/courses"
           jsonLd={{
             "@context": "https://schema.org",
@@ -54,87 +65,114 @@ const Courses = ({ embedded = false }: { embedded?: boolean }) => {
               url: `https://everyonecanlight.co/courses/${v.slug}`,
             })),
           }}
-        />}
-        {!embedded && <CoursesTopBar session={session} />}
+        />
+      )}
+      {!embedded && <CoursesTopBar session={session} />}
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-12 md:px-8">
-          {loading || !session ? (
-            <div className="grid min-h-[50vh] place-items-center">
-              <Loader2 className="h-5 w-5 animate-spin text-foreground/50" />
-            </div>
-          ) : (
-            <>
-              <header className="mb-10">
-                <p className="text-xs uppercase tracking-[0.2em] font-thin text-foreground/60">
-                  Welcome, {displayNameOf(session)}
-                </p>
-                <h1 className="mt-2 text-4xl md:text-5xl font-medium tracking-tight">Your lessons</h1>
-              </header>
-
-              <section aria-label="Course videos">
-                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                  {courseVideos.map((v) => {
-                    const progress = progressFor(session.user.id, v.slug);
-                    return (
-                      <Link
-                        key={v.slug}
-                        to={`/courses/${v.slug}`}
-                        className="group block space-y-4 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-                      >
-                        <article className="space-y-4">
-                          <div className="relative aspect-[2/1] overflow-hidden rounded-xl bg-[hsl(var(--surface))]">
-                            <img
-                              src={posterFor(v)}
-                              alt={v.title}
-                              loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                            />
-                            <span
-                              className="absolute left-3 top-3 z-10 grid h-7 w-7 place-items-center rounded-full bg-background/70 backdrop-blur-sm"
-                              aria-label={v.access === "free" ? "Free lesson" : "Paid lesson"}
-                              title={v.access === "free" ? "Free lesson" : "Paid lesson"}
-                            >
-                              <img
-                                src={crownAsset.url}
-                                alt=""
-                                className={`h-3 w-3 object-contain ${v.access === "free" ? "brightness-0 invert" : ""}`}
-                              />
-                            </span>
-                            <span className="absolute inset-0 grid place-items-center bg-black/25 transition-colors group-hover:bg-black/15">
-                              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(var(--cta))] text-[hsl(var(--cta-foreground))] shadow-xl transition-transform group-hover:scale-105">
-                                <Play className="h-5 w-5 translate-x-px fill-current" aria-hidden="true" />
-                              </span>
-                            </span>
-                            {v.duration && (
-                              <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs text-white">
-                                {v.duration}
-                              </span>
-                            )}
-                            <span className="absolute inset-x-0 bottom-0 h-1 bg-foreground/20" aria-hidden="true">
-                              <span
-                                className="block h-full bg-[hsl(var(--cta))] transition-[width]"
-                                style={{ width: `${progress}%` }}
-                              />
-                            </span>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/80">
-                            {v.tags.map((t) => (
-                              <span key={t}>{t}</span>
-                            ))}
-                          </div>
-                          <h3 className="text-2xl font-medium leading-snug group-hover:text-foreground/90">
-                            {v.title}
-                          </h3>
-                        </article>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </section>
-            </>
+      <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-8">
+        <h1 className="sr-only">{STUDIO_NAME}</h1>
+        <div className="relative mx-auto max-w-2xl">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/50" aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setParam("q", e.target.value)}
+            placeholder="Search lessons and setups"
+            aria-label={`Search ${STUDIO_NAME}`}
+            className="h-12 w-full rounded-full border border-foreground/10 bg-[hsl(var(--surface))] pl-11 pr-11 text-sm placeholder:text-foreground/40 focus:border-foreground/30 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setParam("q", "")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-foreground/60 hover:bg-foreground/10 hover:text-foreground"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
           )}
-        </main>
-      </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by access">
+            {accessFilters.map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                aria-pressed={access === f.value}
+                onClick={() => setParam("access", f.value === "all" ? "" : f.value)}
+                className={`inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm transition-colors ${
+                  access === f.value
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-foreground/15 text-foreground/70 hover:border-foreground/40 hover:text-foreground"
+                }`}
+              >
+                {f.value === "paid" && <img src={crownAsset.url} alt="" className="h-3 w-3 object-contain" />}
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <p className="text-sm text-foreground/60" aria-live="polite">
+            {results.length} {results.length === 1 ? "result" : "results"}
+          </p>
+        </div>
+
+        {results.length === 0 ? (
+          <div className="grid min-h-[40vh] place-items-center text-center">
+            <div>
+              <p className="text-lg font-medium">
+                {access === "paid" && !query ? "Premium lessons are on the way" : "Nothing matches that yet"}
+              </p>
+              <p className="mt-2 text-sm text-foreground/60">
+                {access === "paid" && !query
+                  ? "Everything here is free to watch for now."
+                  : "Try a different word, or clear the filters."}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <section aria-label="Lessons" className="mt-6 columns-1 gap-4 sm:columns-2 lg:columns-3 xl:columns-4">
+            {results.map((v) => {
+              const progress = progressFor(session?.user.id, v.slug);
+              return (
+                <Link
+                  key={v.slug}
+                  to={`/courses/${v.slug}`}
+                  className="group mb-6 block break-inside-avoid rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+                >
+                  <span className="relative block overflow-hidden rounded-xl bg-[hsl(var(--surface))]">
+                    <img
+                      src={posterFor(v)}
+                      alt=""
+                      loading="lazy"
+                      className="block min-h-32 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute inset-0 grid place-items-center bg-black/0 opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-[hsl(var(--cta))] text-[hsl(var(--cta-foreground))]">
+                        <Play className="h-4 w-4 translate-x-px fill-current" />
+                      </span>
+                    </span>
+                    {v.access === "paid" && (
+                      <span className="absolute bottom-3 left-3 grid h-7 w-7 place-items-center rounded-full bg-black/70 backdrop-blur-sm" title="Premium">
+                        <img src={crownAsset.url} alt="Premium" className="h-3 w-3 object-contain" />
+                      </span>
+                    )}
+                    {progress > 0 && (
+                      <span className="absolute inset-x-0 bottom-0 h-1 bg-white/20" aria-hidden="true">
+                        <span className="block h-full bg-[hsl(var(--cta))]" style={{ width: `${progress}%` }} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-3 block text-xs text-foreground/60">
+                    {[...v.tags, v.access === "free" ? "Free" : "Premium"].join(" · ")}
+                  </span>
+                  <span className="mt-1 block text-base font-medium leading-snug">{v.title}</span>
+                </Link>
+              );
+            })}
+          </section>
+        )}
+      </main>
     </div>
   );
 };

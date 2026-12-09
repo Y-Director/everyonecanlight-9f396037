@@ -9,3 +9,8 @@
 ## Starlight seasonal welcome
 - [x] December-only Christmas hat
 - [x] Friendly arrival toast and visitor-flow verification
+
+## ECL Studio
+- [x] Open, searchable library without sign-in; Cloudflare videos visible
+- [x] Sign-in prompt after 3 contents in 24 hours (signed out) and for premium items
+- [ ] Waiting on user: subscription plans and prices for premium content; setup diagrams to add

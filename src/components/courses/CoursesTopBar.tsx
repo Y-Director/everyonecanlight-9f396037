@@ -49,6 +49,11 @@ const CoursesTopBar = ({ session }: { session: Session | null }) => {
           <span className="text-sm font-semibold md:text-base">{STUDIO_NAME}</span>
         </Link>
 
+        {!session && (
+          <Link to="/courses/auth?next=/courses" className="rounded-full border border-foreground/15 px-4 py-2 text-sm hover:bg-foreground/5">
+            Sign in
+          </Link>
+        )}
         {session && (
           <div className="relative" ref={wrap}>
             <button
