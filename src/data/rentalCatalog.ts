@@ -69,7 +69,7 @@ import nanlitePjFz60 from "@/assets/rental/Nanlite_PJ-FZ60_Projection_Spotlight_
 import octabox55 from "@/assets/rental/Octabox_55cm.png.asset.json";
 import parabolic120 from "@/assets/rental/Parabolic_Softbox_120cm.png.asset.json";
 import parabolic150 from "@/assets/rental/Parabolic_Softbox_150cm.png.asset.json";
-import sandbag10kg from "@/assets/rental/Sandbag_10kg.png.asset.json";
+import sandbag10kg from "@/assets/rental/sandbag-yellow-black.png.asset.json";
 import extensionCable15 from "@/assets/rental/15_ft_Extension_Cable.png.asset.json";
 import spotlightSe19 from "@/assets/rental/Aputure_Spotlight_Mount_SE_19°_Lens.png.asset.json";
 import spotlightSe26 from "@/assets/rental/Aputure_Spotlight_Mount_SE_26°_Lens.png.asset.json";
@@ -247,6 +247,7 @@ OVERRIDES[norm("Light Dome 90cm")] = lightDome90.url;
 OVERRIDES[norm("Octa dome 120cm")] = octabox65.url;
 OVERRIDES[norm("Parabolic Softbox 65cm")] = parabolic120.url;
 OVERRIDES[norm("Silver Light stand")] = silverLightStand.url;
+OVERRIDES[norm("Sandbag 10kg")] = sandbag10kg.url;
 OVERRIDES[norm("Suncrafter 10W Tube Light")] = suncrafterTl30.url;
 OVERRIDES[norm("Amaran Ace 25x")] = amaranAce25x.url;
 OVERRIDES[norm("Amaran Ray 60c")] = amaranRay60c.url;
@@ -380,7 +381,7 @@ const RAW: Raw[] = [
   ["Combo Stand / Turtle Base Stand", 20000, "Stands & Grip"],
   ["Grid Clamp / Matthellini Clamp", 3000, "Stands & Grip"],
   ["Silver Light stand", 3000, "Stands & Grip"],
-  ["Sandbag 10kg", 1000, "Stands & Grip"],
+  ["Sandbag 10kg", 500, "Stands & Grip"],
   ["Super Clamp with Stud", 2000, "Stands & Grip"],
 
   // ACCESSORIES (power & support that pair with lights)
@@ -435,6 +436,7 @@ const STOCK: Record<string, number> = Object.fromEntries(
       // Stands
       ["C-Stand Heavy Duty 10.5 ft with Arm", 3],
       ["Silver Light stand", 3],
+      ["Sandbag 10kg", 4],
     ] as [string, number][]
   ).map(([n, q]) => [norm(n), q])
 );
