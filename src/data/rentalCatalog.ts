@@ -437,6 +437,8 @@ const STOCK: Record<string, number> = Object.fromEntries(
       ["C-Stand Heavy Duty 10.5 ft with Arm", 3],
       ["Silver Light stand", 3],
       ["Sandbag 10kg", 4],
+      // Accessories
+      ["15 ft Extension Cable", 2],
     ] as [string, number][]
   ).map(([n, q]) => [norm(n), q])
 );
