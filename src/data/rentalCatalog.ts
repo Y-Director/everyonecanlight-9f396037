@@ -381,7 +381,7 @@ const RAW: Raw[] = [
   ["Combo Stand / Turtle Base Stand", 20000, "Stands & Grip"],
   ["Grid Clamp / Matthellini Clamp", 3000, "Stands & Grip"],
   ["Silver Light stand", 3000, "Stands & Grip"],
-  ["Sandbag", 500, "Stands & Grip"],
+  ["Sandbag 10kg", 500, "Stands & Grip"],
   ["Super Clamp with Stud", 2000, "Stands & Grip"],
 
   // ACCESSORIES (power & support that pair with lights)
@@ -446,10 +446,15 @@ const STOCK: Record<string, number> = Object.fromEntries(
 /** Available but not stock-tracked. */
 const AVAILABLE_NAMES = new Set(["Octa dome 120cm"].map(norm));
 
+/** Shorter names shown to customers, keyed by the item ID so saved Gear Lists, stock and payment prices keep matching. */
+const DISPLAY_NAMES: Record<string, string> = {
+  [norm("Sandbag 10kg")]: "Sandbag",
+};
+
 export const rentalCatalog: RentalItem[] = RAW.map(
   ([name, price, category, watts, comingSoon], i) => ({
     id: norm(name),
-    name,
+    name: DISPLAY_NAMES[norm(name)] ?? name,
     price,
     category,
     watts,

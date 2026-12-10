@@ -8,6 +8,7 @@ describe("Sandbag rental", () => {
     expect(sandbag).toBeDefined();
     expect(sandbag!.comingSoon).toBe(false);
     expect(sandbag!.stock).toBe(4);
+    expect(sandbag!.name).toBe("Sandbag");
   });
   it("charges ₦500 per unit per day in the catalogue and payment pricing", () => {
     expect(getRentalItem("sandbag10kg")!.price).toBe(500);
