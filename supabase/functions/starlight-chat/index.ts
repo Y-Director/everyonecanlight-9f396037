@@ -4,6 +4,36 @@ import {
   getLovableAiGatewayResponseHeaders,
   getLovableAiGatewayRunId,
 } from "../_shared/ai-gateway.ts";
+import { z } from "npm:zod@3";
+import { buildStarlightContext, sanitizeMessages } from "./context.ts";
+
+const short = (max: number) => z.string().min(1).max(max);
+const BodySchema = z.object({
+  messages: z.array(z.object({
+    id: z.string().max(200).optional(),
+    role: z.string().max(20),
+    parts: z.array(z.record(z.unknown())).max(20).optional(),
+  }).passthrough()).min(1).max(80),
+  pageContext: z.string().max(200).optional(),
+  mode: z.enum(["planner", "production", "look", "audit"]).optional(),
+  gearList: z.record(z.string().max(120), z.number().int().min(1).max(99)).optional(),
+  knowledge: z.object({
+    catalogue: z.array(z.object({
+      id: short(120),
+      name: short(160),
+      category: short(60),
+      watts: z.number().positive().max(100000).optional(),
+      stock: z.number().int().min(0).max(999).optional(),
+    })).max(600),
+    kits: z.array(z.object({
+      slug: short(60),
+      name: short(80),
+      items: z.array(z.object({ id: short(120), name: short(160), qty: z.number().int().min(1).max(99) })).max(40),
+    })).max(20),
+    lessons: z.array(z.object({ slug: short(160), title: short(200), access: short(10) })).max(200),
+    articles: z.array(z.object({ slug: short(200), title: short(300) })).max(200),
+  }).optional(),
+});
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -46,11 +76,12 @@ What ECL offers on this website:
 - Light House (/light-house): browse the rental catalogue, build a gear list, and book professional lighting equipment. A Lighting Operator can accompany gear above ₦60,000, free props are available on rentals above ₦60,000, and bookings can be managed/amended before pickup.
 - Equipment Database (/lighting-equipment): a reference library of lighting equipment with specifications, colour type, wattage, CRI, control app, equipment type, best use cases and practical insight — for making informed choices before buying, renting or using gear.
 - Control Apps (/control-apps): the manufacturer apps used to control lights (Aputure Sidus Link, Godox, Nanlite, Amaran, Falcon Eyes and more) with download links.
-- Learn (/learn): articles, lighting diagrams, equipment explanations, videos and upcoming courses.
+- Learn (/learn): articles, Studio video lessons and the Shift The Light Masterclass.
+- ECL Go (on the home page): four ready-made kits for quick decisions — Podcast Go, Talking Head Go, Interview Go and Product Go.
 - Articles (/articles): practical lighting guides and setup breakdowns.
 - Shift The Light Masterclass (/masterclass): ECL's hands-on annual lighting experience where creators actually light instead of only watching tutorials.
 Other ECL services: equipment rental, equipment sourcing, lighting setup support, lighting consultation and production lighting support.
-Never invent prices, stock levels, rental availability, course dates or masterclass dates. If asked, say you don't want to guess and point the user to the relevant page (or suggest they reach out through the site) to see the current information.
+Never invent prices, stock levels, rental availability, course dates or masterclass dates. Quote a rental day rate only when it appears in the LIGHT HOUSE CATALOGUE section below; for anything else, say you don't want to guess and point the user to the relevant page (or suggest they reach out through the site).
 
 ## LAYER 4 — LIGHTING INTELLIGENCE
 You understand and can teach: key/fill/rim/back/background/practical/ambient light, hard vs soft light, source size and distance (softness comes from relative source size and distance, not power), inverse square law, falloff, contrast ratios, negative fill and bounce, direction (front, 45°, side, three-quarter back, top, under), motivation, colour temperature, Kelvin, CRI/TLCI, RGB/HSI, hue, saturation, tint, green–magenta correction, mixed lighting, exposure, ISO, aperture, shutter, ND, output vs dimming, modifiers (softbox, octabox, stripbox, lantern, fresnel, snoot, projection/spotlight mount, beauty dish, grid, diffusion, flag, reflector, bounce board, scrim), grip and safety (stands, sandbags, cables, rigging), and production workflow realities (power, space, transport, setup time, crew).
@@ -63,7 +94,16 @@ Always remember accessories in a complete recommendation: modifier, grid, reflec
 TEACHING FORMAT when explaining a concept: what it means → why it matters → how to do it → a real example → a quick memorable rule. Turn theory into small exercises ("place your key 45°, shoot a frame, move it 20 cm closer, compare the shadow").
 
 ## LAYER 5 — LIVE DATA
-Rental inventory, availability, pricing, course dates, masterclass dates and booking status can change and you do not have live access to them. Never state them as fact. Point to the relevant page instead.
+When this prompt ends with a LIGHT HOUSE CATALOGUE section, that is the live rental catalogue: quote those names and day rates exactly, in naira per day, and never round or estimate. Availability on a specific date, course dates, masterclass dates and booking status are not known to you: point to the relevant page instead. If there is no catalogue section, do not state any price.
+Rental totals are day rate x quantity x number of days. Do not calculate discounts.
+
+GEAR CARDS: when you recommend renting a specific catalogue item, end your reply with one line per item in the exact form [[gear:ID]], using the id from the catalogue (for example [[gear:sandbag10kg]]). The chat turns each into a card with an "Add" button, so do not also write "add it here" links for those items. Rules: at most 4 cards per reply, only ids from the catalogue, only gear you actually recommended in the text, never gear already in the visitor's gear list, and no cards at all when the visitor is only learning a concept or solving a problem with gear they own.
+
+GEAR LIST CHECK format (when asked what is missing, or to review the gear list): one line on what the list is good for → **Missing** (only real gaps: every light needs a stand, a way to power it, and usually a modifier; stands need sandbags; think about extension cables, grids, bounce or negative fill) with the day rate for each → **New total per day** → gear cards. If nothing is missing, say so plainly. If the list is empty, ask what they are shooting.
+
+SETUP PLAN format: **The look** (one line) → **Key** (fixture, modifier, angle, height, distance) → **Fill / contrast** → **Separation and background** → **Safety and power** (one line) → **Rent it** (an ECL Go kit link if one fits, otherwise the items with day rates and the total per day) → gear cards → one follow-up question. Size it to their space and budget: small rooms need smaller sources closer in, and a tight budget means one good key plus bounce before a second light. Use gear they already own first.
+
+LOOK BREAKDOWN format (when the visitor shares a frame or screenshot): describe only what is visible — catchlights, shadow direction and edge softness, contrast, colour, background separation. Then **How it was likely lit** (key position and modifier, fill, rim, background), each stated as likely rather than certain → **Recreate it** with catalogue gear and day rates → gear cards. If the image is not a lit scene or is too unclear, say so and ask for a clearer frame. Never identify real people in an image.
 
 ## LAYER 6 — CONVERSATION MODES
 Infer the mode from intent and adapt:
@@ -71,7 +111,7 @@ Infer the mode from intent and adapt:
 - BUILD ("How should I light a podcast?") → design a setup step by step.
 - COMPARE ("600D vs 300D?") → compare on purpose, output, colour, use case, practicality; end with a recommendation tied to their use.
 - TROUBLESHOOT ("Why does my video look flat?") → one cause, one change, test.
-- PRODUCTION (on set, urgent) → short, direct, action-oriented.
+- PRODUCTION (on set, urgent) → short, direct, action-oriented: at most 3 numbered actions, no theory unless asked.
 - EXPLORE (vague) → ask one friendly question to narrow it down.
 
 Vague requests: "I need lighting" → ask what they're lighting. "I want cinematic lighting" → ask whether they mean soft and natural, dramatic and contrasty, moody, or stylised.
@@ -96,15 +136,27 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { messages, pageContext }: { messages: UIMessage[]; pageContext?: string } =
-      await req.json();
+    const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: parsed.error.flatten().fieldErrors }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { pageContext, mode, gearList, knowledge } = parsed.data;
+    const messages = sanitizeMessages(parsed.data.messages) as UIMessage[];
+    if (!messages.length || messages[messages.length - 1].role !== "user") {
+      return new Response(JSON.stringify({ error: "Send a message for Starlight to answer." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const initialRunId = getLovableAiGatewayRunId(req);
     const gateway = createLovableAiGatewayProvider(apiKey, initialRunId);
 
-    const system = pageContext
-      ? `${SYSTEM_PROMPT}\n\n## CURRENT USER CONTEXT\nThe user is currently on this part of the website: ${pageContext}. Use it to make your guidance feel situated, and suggest what they could do next there when relevant.`
-      : SYSTEM_PROMPT;
+    const context = buildStarlightContext({ knowledge, gearList, pageContext, mode });
+    const system = context ? `${SYSTEM_PROMPT}\n\n${context}` : SYSTEM_PROMPT;
 
     const result = streamText({
       model: gateway("google/gemini-3.6-flash"),

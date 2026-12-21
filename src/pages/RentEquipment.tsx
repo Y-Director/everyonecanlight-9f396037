@@ -54,6 +54,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import Seo from "@/components/Seo";
 import starlightIcon from "@/assets/starlight.png.asset.json";
+import { GEAR_LIST_KEY, STARLIGHT_ADD_GEAR_EVENT } from "@/lib/starlightGear";
 import PrivacyPolicyDialog from "@/components/PrivacyPolicyDialog";
 import { getEclGoKit, kitCart } from "@/data/eclGo";
 import {
@@ -70,7 +71,7 @@ type Cart = Record<string, number>;
 type Step = "details" | "kyc" | "payment";
 
 const LOCATIONS = ["Lagos Island", "Lagos Mainland", "Outside Lagos"];
-const STORAGE_KEY = "ecl-gear-list";
+const STORAGE_KEY = GEAR_LIST_KEY;
 
 type Reservation = {
   reference: string;
@@ -423,6 +424,21 @@ const RentEquipment = () => {
       return updated;
     });
   };
+
+  // Starlight's "Add" cards go through the same rules as the catalogue buttons.
+  const addFromStarlight = useRef<(id: string) => void>(() => {});
+  addFromStarlight.current = (id) => {
+    const item = getRentalItem(id);
+    if (item && !item.comingSoon) setQty(id, (cart[id] ?? 0) + 1, item.name);
+  };
+  useEffect(() => {
+    const onAdd = (e: Event) => {
+      const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+      if (id) addFromStarlight.current(id);
+    };
+    window.addEventListener(STARLIGHT_ADD_GEAR_EVENT, onAdd);
+    return () => window.removeEventListener(STARLIGHT_ADD_GEAR_EVENT, onAdd);
+  }, []);
 
   // Items in the gear list that are currently booked by someone else, and the earliest date they're free.
   const busyItems = useMemo(() => {

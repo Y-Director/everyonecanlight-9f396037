@@ -1,13 +1,25 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { RotateCcw, X } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ImagePlus, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { StarlightAvatar } from "@/components/StarlightAvatar";
 import { isStarlightChristmas, shouldWelcomeVisitor, STARLIGHT_WELCOME_KEY } from "@/lib/starlightWelcome";
 import { cn } from "@/lib/utils";
+import type { RentalItem } from "@/data/rentalCatalog";
+import {
+  addToStoredGearList,
+  imageToDataUrl,
+  loadStarlightData,
+  readGearList,
+  splitGearTokens,
+  STARLIGHT_ADD_GEAR_EVENT,
+  type StarlightMode,
+} from "@/lib/starlightGear";
+import { StarlightGearCards } from "@/components/starlight/StarlightGearCards";
+import { StarlightStarters } from "@/components/starlight/StarlightStarters";
 import {
   Conversation,
   ConversationContent,
@@ -42,10 +54,6 @@ const ThinkingIndicator = ({ label }: { label: string }) => (
 
 const FAQS = [
   "What light should I start with?",
-  "How do I light a talking head video?",
-  "Why does my video look dark?",
-  "What is CRI and does it matter?",
-  "Softbox or umbrella first?",
   "How do I rent equipment here?",
   "What is the Shift The Light Masterclass?",
 ];
@@ -55,14 +63,16 @@ const PAGE_LABELS: Record<string, string> = {
   "/light-house": "the Light House page (rental catalogue, gear list, props, booking)",
   "/lighting-equipment": "the Equipment Database",
   "/control-apps": "the Control Apps page",
-  "/learn": "the Learn page",
-  "/courses": "the Learn page",
+  "/learn": "the Learn page (Articles, Studio video lessons, Masterclass)",
+  "/courses": "Studio, the video lesson library",
+  "/company": "the Company portfolio page",
   "/articles": "the Articles page",
   "/masterclass": "the Shift The Light Masterclass page",
 };
 
 const describePage = (pathname: string) => {
   if (PAGE_LABELS[pathname]) return PAGE_LABELS[pathname];
+  if (pathname.startsWith("/courses/")) return "a Studio video lesson";
   if (pathname.startsWith("/articles/")) return "an article page in Learn";
   if (pathname.startsWith("/lighting-equipment/")) return "an equipment detail page in the Equipment Database";
   return "the Everyone Can Light website";
@@ -70,6 +80,11 @@ const describePage = (pathname: string) => {
 
 const StarlightWidget = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [items, setItems] = useState<Map<string, RentalItem>>(new Map());
+  const [gearList, setGearList] = useState<Record<string, number>>({});
+  const [photo, setPhoto] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [input, setInput] = useState("");
@@ -139,15 +154,73 @@ const StarlightWidget = () => {
     if (open && status === "ready") focusInput();
   }, [open, status]);
 
-  const ask = (text: string) => {
-    const value = text.trim();
+  // The catalogue is only loaded once someone opens the chat.
+  useEffect(() => {
+    if (!open) return;
+    setGearList(readGearList());
+    loadStarlightData().then((data) => setItems(data.items)).catch(() => {});
+  }, [open, pathname]);
+
+  const ask = async (text: string, mode?: StarlightMode) => {
+    const attached = photo;
+    const value = text.trim() || (attached ? "How was this lit, and how can I recreate it?" : "");
     if (!value || busy) return;
     setInput("");
-    sendMessage({ text: value }, { body: { pageContext: describePage(pathname) } });
+    setPhoto(null);
+    const knowledge = await loadStarlightData().then((d) => d.knowledge).catch(() => undefined);
+    const list = readGearList();
+    setGearList(list);
+    sendMessage(
+      {
+        text: value,
+        files: attached ? [{ type: "file", mediaType: "image/jpeg", url: attached }] : undefined,
+      },
+      {
+        body: {
+          pageContext: describePage(pathname),
+          mode: mode ?? (attached ? "look" : undefined),
+          gearList: list,
+          knowledge,
+        },
+      },
+    );
   };
 
   const handleSubmit = (message: PromptInputMessage) => {
-    ask(message.text ?? input);
+    void ask(message.text ?? input);
+  };
+
+  const attachPhoto = async (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast("Please choose an image", { description: "Starlight can read photos and screenshots." });
+      return;
+    }
+    try {
+      setPhoto(await imageToDataUrl(file));
+      focusInput();
+    } catch {
+      toast("That image could not be opened", { description: "Try a JPG or PNG screenshot instead." });
+    }
+  };
+
+  const addGear = (item: RentalItem) => {
+    if (pathname === "/light-house") {
+      // Light House owns the Gear List while it is open, including its stock checks.
+      window.dispatchEvent(new CustomEvent(STARLIGHT_ADD_GEAR_EVENT, { detail: { id: item.id } }));
+      window.setTimeout(() => setGearList(readGearList()), 150);
+      return;
+    }
+    if (!addToStoredGearList(item.id, item.stock)) {
+      toast(`Only ${item.stock} in our Light House`, { description: item.name, duration: 2200 });
+      return;
+    }
+    setGearList(readGearList());
+    toast("Item added to Gear List", {
+      description: item.name,
+      duration: 4000,
+      action: { label: "Open Gear List", onClick: () => navigate("/light-house") },
+    });
   };
 
   /** Lets any page open Starlight, optionally with a question already asked. */
@@ -155,12 +228,12 @@ const StarlightWidget = () => {
     const onExternalAsk = (e: Event) => {
       const text = (e as CustomEvent<{ text?: string }>).detail?.text;
       setOpen(true);
-      if (text) setTimeout(() => ask(text), 150);
+      if (text) setTimeout(() => void ask(text, /gear list/i.test(text) ? "audit" : undefined), 150);
     };
     window.addEventListener("starlight:ask", onExternalAsk);
     return () => window.removeEventListener("starlight:ask", onExternalAsk);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busy, pathname]);
+  }, [busy, pathname, photo]);
 
   const MASCOT = 64;
 
@@ -282,6 +355,7 @@ const StarlightWidget = () => {
                 if (busy) stop();
                 setMessages([]);
                 setInput("");
+                setPhoto(null);
                 setTimeout(() => focusInput(), 60);
               }}
               className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
@@ -301,23 +375,12 @@ const StarlightWidget = () => {
           <Conversation className="flex-1">
             <ConversationContent className="gap-5 p-4">
               {messages.length === 0 && (
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    Hey creator ✨ Ask me anything about lighting, gear or getting around Everyone Can Light.
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {FAQS.map((faq) => (
-                      <button
-                        key={faq}
-                        type="button"
-                        onClick={() => ask(faq)}
-                        className="rounded-full border border-border bg-transparent px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:border-[#ddff35] hover:bg-[#ddff35]/15 hover:text-foreground"
-                      >
-                        {faq}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <StarlightStarters
+                  faqs={FAQS}
+                  hasGear={Object.keys(gearList).length > 0}
+                  onAsk={(text, mode) => void ask(text, mode)}
+                  onPickImage={() => fileRef.current?.click()}
+                />
               )}
 
               {messages.map((message) => (
@@ -328,16 +391,33 @@ const StarlightWidget = () => {
                         "!bg-[#ddff35] !text-[#12140a] [&_*]:!text-[#12140a] font-medium",
                     )}
                   >
-                    {message.parts.map((part, index) =>
-                      part.type === "text" ? (
-                        <MessageResponse
-                          className={message.role === "assistant" ? "starlight-response" : undefined}
-                          key={index}
-                        >
-                          {part.text}
-                        </MessageResponse>
-                      ) : null,
-                    )}
+                    {message.parts.map((part, index) => {
+                      if (part.type === "file" && part.mediaType.startsWith("image/")) {
+                        return (
+                          <img
+                            key={index}
+                            src={part.url}
+                            alt="Reference frame you shared"
+                            className="mb-2 max-h-44 w-auto rounded-xl object-contain"
+                          />
+                        );
+                      }
+                      if (part.type !== "text") return null;
+                      if (message.role !== "assistant") {
+                        return <MessageResponse key={index}>{part.text}</MessageResponse>;
+                      }
+                      const { text, ids } = splitGearTokens(part.text);
+                      return (
+                        <div key={index}>
+                          <MessageResponse className="starlight-response">{text}</MessageResponse>
+                          <StarlightGearCards
+                            items={ids.map((id) => items.get(id)).filter((i): i is RentalItem => Boolean(i))}
+                            gearList={gearList}
+                            onAdd={addGear}
+                          />
+                        </div>
+                      );
+                    })}
                   </MessageContent>
                 </Message>
               ))}
@@ -383,14 +463,49 @@ const StarlightWidget = () => {
           </Conversation>
 
           <div className="border-t border-border p-3">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                void attachPhoto(e.currentTarget.files?.[0]);
+                e.currentTarget.value = "";
+              }}
+            />
+            {photo && (
+              <div className="mb-2 flex items-center gap-2 rounded-2xl border border-border p-2">
+                <img src={photo} alt="Reference frame ready to send" className="h-12 w-12 rounded-lg object-cover" />
+                <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+                  Reference frame attached. Add a note, or just send it.
+                </p>
+                <button
+                  type="button"
+                  aria-label="Remove reference frame"
+                  onClick={() => setPhoto(null)}
+                  className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            )}
             <PromptInput onSubmit={handleSubmit}>
               <PromptInputTextarea
                 value={input}
                 onChange={(e) => setInput(e.currentTarget.value)}
                 placeholder="Ask Starlight about lighting..."
               />
-              <PromptInputFooter className="justify-end">
-                <PromptInputSubmit status={status} onStop={stop} disabled={!input.trim() && !busy} />
+              <PromptInputFooter className="justify-between">
+                <button
+                  type="button"
+                  aria-label="Share a reference frame"
+                  title="Share a photo or screenshot of a look you like"
+                  onClick={() => fileRef.current?.click()}
+                  className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <ImagePlus className="size-4" />
+                </button>
+                <PromptInputSubmit status={status} onStop={stop} disabled={!input.trim() && !photo && !busy} />
               </PromptInputFooter>
             </PromptInput>
           </div>

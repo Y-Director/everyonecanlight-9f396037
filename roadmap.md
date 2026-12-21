@@ -19,3 +19,8 @@
 - [x] Open, searchable library without sign-in; Cloudflare videos visible
 - [x] Sign-in prompt after 3 contents in 24 hours (signed out) and for premium items
 - [ ] Waiting on user: subscription plans and prices for premium content; setup diagrams to add
+
+## Starlight upgrade
+- [x] Sees the visitor's Gear List, checks what is missing and offers one-tap "Add" cards
+- [x] Setup planner (3 questions), on-set quick fixes, and reference-frame breakdowns
+- [x] Quotes live day rates, ECL Go kits, Studio lessons and articles
