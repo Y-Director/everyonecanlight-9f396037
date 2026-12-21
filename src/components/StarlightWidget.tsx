@@ -2,7 +2,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ImagePlus, RotateCcw, X } from "lucide-react";
+import { ImagePlus, Maximize2, Minimize2, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { StarlightAvatar } from "@/components/StarlightAvatar";
@@ -86,6 +86,7 @@ const StarlightWidget = () => {
   const [photo, setPhoto] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [open, setOpen] = useState(false);
+  const [fullScreen, setFullScreen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [input, setInput] = useState("");
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -153,6 +154,20 @@ const StarlightWidget = () => {
   useEffect(() => {
     if (open && status === "ready") focusInput();
   }, [open, status]);
+
+  useEffect(() => {
+    if (!open || !fullScreen) return;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFullScreen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, fullScreen]);
 
   // The catalogue is only loaded once someone opens the chat.
   useEffect(() => {
@@ -334,10 +349,14 @@ const StarlightWidget = () => {
       {open && (
         <div
           ref={panelRef}
-          style={panelStyle}
+          data-testid="starlight-panel"
+          style={fullScreen ? undefined : panelStyle}
           className={cn(
-            "fixed z-50 flex h-[min(34rem,calc(100vh-8rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl",
-            !pos && "bottom-24 left-4",
+            "fixed z-50 flex flex-col overflow-hidden bg-background shadow-2xl",
+            fullScreen
+              ? "inset-0 h-[100dvh] w-screen rounded-none border-0"
+              : "h-[min(34rem,calc(100vh-8rem))] w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-border",
+            !pos && !fullScreen && "bottom-24 left-4",
           )}
         >
 
@@ -364,8 +383,20 @@ const StarlightWidget = () => {
             </button>
             <button
               type="button"
+              aria-label={fullScreen ? "Exit full screen" : "Open Starlight full screen"}
+              title={fullScreen ? "Return to pop-up" : "Open full screen"}
+              onClick={() => setFullScreen((value) => !value)}
+              className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {fullScreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            </button>
+            <button
+              type="button"
               aria-label="Close Starlight"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                setFullScreen(false);
+              }}
               className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="size-4" />
