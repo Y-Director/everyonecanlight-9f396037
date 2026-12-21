@@ -3,6 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { isValidEmail, suggestEmail } from '../_shared/emailHygiene.ts'
 import { decideId, extractId, type IdKind } from '../_shared/idVerify.ts'
 import { logActivity, sendTemplate } from '../_shared/activity.ts'
+import { needsIdentityUpload } from '../_shared/identityReset.ts'
 
 const admin = () =>
   createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
@@ -149,11 +150,11 @@ Deno.serve(async (req) => {
         }
         const { data } = await supabase
           .from('rental_customers')
-          .select('id, full_name, phone, kyc_status, rejection_reason')
+          .select('id, full_name, phone, kyc_status, rejection_reason, id_image_path')
           .ilike('email', rawEmail)
           .maybeSingle()
         return json({
-          returning: Boolean(data),
+          returning: !needsIdentityUpload(data),
           verified: data?.kyc_status === 'verified',
           status: data?.kyc_status ?? null,
           rejectionReason: data?.rejection_reason ?? null,
@@ -166,11 +167,11 @@ Deno.serve(async (req) => {
       if (phone.length < 8 || phone.length > 20) return json({ error: 'Invalid phone number' }, 400)
       const { data } = await supabase
         .from('rental_customers')
-        .select('id, full_name, kyc_status')
+        .select('id, full_name, kyc_status, id_image_path')
         .eq('phone', phone)
         .maybeSingle()
       return json({
-        returning: Boolean(data),
+        returning: !needsIdentityUpload(data),
         verified: data?.kyc_status === 'verified',
         fullName: data?.full_name ?? null,
       })
@@ -215,7 +216,7 @@ Deno.serve(async (req) => {
         .eq('phone', phone)
         .maybeSingle()
 
-      const isFirstTime = !existing
+      const isFirstTime = needsIdentityUpload(existing)
       let idImagePath: string | null = existing?.id_image_path ?? null
       let decision = null as ReturnType<typeof decideId> | null
 

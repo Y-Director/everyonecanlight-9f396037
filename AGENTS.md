@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Identity resets run through `rental-identity-reset`, which verifies active rental-admin access and clears only ID fields; missing ID files trigger fresh verification on the existing customer so booking links survive.
+
 - Starlight's seasonal avatar is shared by its launcher, chat header and welcome toast; date and session eligibility live in a tested helper to keep the December window consistent.
 
 - Keep portfolio slugs, summaries, credits, media, and original destination links in `src/data/companyProjects.ts`; the Company grid and individual project pages share this source to prevent mismatched content.

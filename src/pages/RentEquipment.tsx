@@ -505,7 +505,7 @@ const RentEquipment = () => {
           if (data?.customerId) setCustomerId(data.customerId);
         }
       } else {
-        toast("A new face — lovely to have you here.", { duration: 5000 });
+        toast("Upload your ID to complete identity verification.", { duration: 5000 });
         setKycStatus("idle");
         setRejectionReason(null);
       }
@@ -1517,8 +1517,7 @@ const RentEquipment = () => {
                       )}
                       {!checkingAccount && returning === false && (
                         <p className="mt-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-foreground/70">
-                          Looks like this is your first rental with us. We'll confirm your identity
-                          just this once — after today, you'll never be asked again.
+                          Upload a clear photo of your government ID so we can verify your identity.
                         </p>
                       )}
                     </div>

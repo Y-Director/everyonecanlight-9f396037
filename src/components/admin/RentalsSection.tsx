@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowUpDown, Eye, Loader2, Search } from "lucide-react";
+import { ArrowUpDown, Eye, Loader2, Search, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activityLog";
@@ -117,6 +118,31 @@ const RentalsSection = ({ partnerOnly = false }: { partnerOnly?: boolean }) => {
   const [identityUrls, setIdentityUrls] = useState<Record<string, string>>({});
   const [rejecting, setRejecting] = useState<Identity | null>(null);
   const [rejectReason, setRejectReason] = useState(REJECT_REASONS[0]);
+  const [deletingIdentity, setDeletingIdentity] = useState<Identity | null>(null);
+  const [resettingIdentity, setResettingIdentity] = useState(false);
+
+  const deleteIdentity = async () => {
+    if (!deletingIdentity || resettingIdentity) return;
+    setResettingIdentity(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("rental-identity-reset", {
+        body: { customerId: deletingIdentity.id },
+      });
+      if (error || !data?.ok) throw new Error("reset failed");
+      setDeletingIdentity(null);
+      setIdUrl(null);
+      if (data.fileDeleted === false) {
+        toast.warning("Verification reset, but the old file could not be removed. The customer can upload again.");
+      } else {
+        toast.success("Identity deleted. The customer can upload a new ID and verify again.");
+      }
+      await Promise.all([loadIdentities(), load()]);
+    } catch {
+      toast.error("Could not delete this identity. Please try again.");
+    } finally {
+      setResettingIdentity(false);
+    }
+  };
 
 
   const load = useCallback(async () => {
@@ -449,23 +475,28 @@ const RentalsSection = ({ partnerOnly = false }: { partnerOnly?: boolean }) => {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button
                           size="sm"
                           onClick={() => setIdentityStatus(i, "verified", null)}
-                          disabled={i.kyc_status === "verified"}
+                          disabled={i.kyc_status === "verified" || !i.id_image_path}
                         >
                           Approve
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
+                          disabled={!i.id_image_path}
                           onClick={() => {
                             setRejecting(i);
                             setRejectReason(REJECT_REASONS[0]);
                           }}
                         >
                           Reject
+                        </Button>
+                        <Button size="sm" variant="destructive" disabled={!i.id_image_path}
+                          onClick={() => setDeletingIdentity(i)}>
+                          <Trash2 className="mr-1 h-4 w-4" />Delete identity
                         </Button>
                       </div>
                     </td>
@@ -643,6 +674,24 @@ const RentalsSection = ({ partnerOnly = false }: { partnerOnly?: boolean }) => {
         </>
         )}
       </div>
+
+      <Dialog open={Boolean(deletingIdentity)} onOpenChange={(open) => !open && !resettingIdentity && setDeletingIdentity(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete identity?</DialogTitle>
+            <DialogDescription>
+              This removes {deletingIdentity?.full_name}’s uploaded ID and clears their verification result.
+              They can upload the correct file and verify again. Their bookings and payment history stay unchanged.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={resettingIdentity} onClick={() => setDeletingIdentity(null)}>Cancel</Button>
+            <Button variant="destructive" disabled={resettingIdentity} onClick={deleteIdentity}>
+              {resettingIdentity && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Delete identity
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={Boolean(rejecting)} onOpenChange={(o) => !o && setRejecting(null)}>
         <DialogContent className="max-w-md">
