@@ -216,7 +216,14 @@ const DiscountCodesSection = () => {
               ) : (
                 (codes.data ?? []).map((c) => (
                   <tr key={c.id} className="border-t border-foreground/10">
-                    <td className="px-4 py-3 font-mono font-medium">{c.code}</td>
+                    <td className="px-4 py-3 font-mono font-medium">
+                      {c.code}
+                      {c.code === "AYOBAMI-10" && (
+                        <p className="mt-1 max-w-[240px] font-sans text-xs font-normal text-foreground/55">
+                          One confirmed payment, then switches off. Activate again to allow one more use.
+                        </p>
+                      )}
+                    </td>
                     <td className="px-4 py-3">{c.percent}% off</td>
                     <td className="px-4 py-3">{useCounts[c.code] ?? 0}</td>
                     <td className="px-4 py-3">

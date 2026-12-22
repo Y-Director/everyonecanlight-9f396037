@@ -4,6 +4,8 @@
 - [x] Code box in the Gear List; discount carried to payment and saved on the booking
 - [x] Admin → Rentals → Discounts: add, switch off, delete codes; list of customers who used one
 - [x] AYOBAMI-10 at 10% off
+- [x] AYOBAMI-10 disables on a confirmed payment until the owner reactivates it
+- [x] Verify single-use confirmation, retries and reactivation; check the admin explanation
 
 ## Fog Machine Smoke rental
 - [x] Add the supplied photo and ₦25,000 daily rate to Light House
