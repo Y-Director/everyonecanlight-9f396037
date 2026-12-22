@@ -104,6 +104,7 @@ import octabox65 from "@/assets/rental/Octabox_65cm.webp.asset.json";
 import aputureMc from "@/assets/rental/Aputure_MC.avif.asset.json";
 import aputureB7cSingle from "@/assets/rental/Aputure_B7C_single_unit.avif.asset.json";
 import amaranPano60cKit from "@/assets/rental/Amaran_Pano_60c_2-Light_Kit.webp.asset.json";
+import fogMachineSmoke from "@/assets/rental/Fog_Machine_Smoke.png.asset.json";
 
 export type RentalCategory =
   | "Lights"
@@ -116,6 +117,7 @@ export type RentalCategory =
   | "Scrims & Diffusion"
   | "Stands & Grip"
   | "Accessories"
+  | "Special Effects"
   | "Flash & Strobe";
 
 export type RentalItem = {
@@ -238,6 +240,7 @@ const OVERRIDES: Record<string, string> = Object.fromEntries(
     aputureMc,
     aputureB7cSingle,
     amaranPano60cKit,
+    fogMachineSmoke,
   ].map((a) => [norm(a.original_filename.replace(/\.(?:png|jpe?g|webp|avif)$/i, "").replace(/-\d+$/, "")), a.url])
 );
 
@@ -388,6 +391,9 @@ const RAW: Raw[] = [
   ["15 ft Extension Cable", 2000, "Accessories"],
   ["V-Mount Battery", 8000, "Accessories"],
 
+  // SPECIAL EFFECTS
+  ["Fog Machine Smoke", 25000, "Special Effects", 1500],
+
   // FLASH & STROBE (coming soon)
   ["Godox AD1200 Pro TTL Portable Flash", 25000, "Flash & Strobe", undefined, true],
   ["Godox AD300 Pro TTL Portable Flash", 10000, "Flash & Strobe", undefined, true],
@@ -439,6 +445,8 @@ const STOCK: Record<string, number> = Object.fromEntries(
       ["Sandbag 10kg", 4],
       // Accessories
       ["15 ft Extension Cable", 2],
+      // Special effects
+      ["Fog Machine Smoke", 1],
     ] as [string, number][]
   ).map(([n, q]) => [norm(n), q])
 );
@@ -476,6 +484,7 @@ export const RENTAL_CATEGORIES: ("All Gear" | RentalCategory)[] = [
   "Scrims & Diffusion",
   "Stands & Grip",
   "Accessories",
+  "Special Effects",
   "Flash & Strobe",
 ];
 

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Fog Machine Smoke rental
+- [x] Add the supplied photo and ₦25,000 daily rate to Light House
+- [x] Add the unit to Admin inventory and verify both surfaces
+
 ## Identity deletion
 - [x] Clear an incorrect ID without deleting the customer or their bookings
 - [x] Allow a fresh upload and verification after the reset
