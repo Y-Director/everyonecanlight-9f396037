@@ -980,7 +980,7 @@ const RentEquipment = () => {
                   <p className="text-sm">
                     <span className="font-medium">Starlight suggests</span>
                     <span className="text-foreground/60">
-                      {" "}· “I looked at the lights in your gear list — here's what I'd bring along
+                      {" "}· “I looked at the lights in your gear list, here's what I'd bring along
                       so nothing slows you down on set.”
                     </span>
                   </p>
