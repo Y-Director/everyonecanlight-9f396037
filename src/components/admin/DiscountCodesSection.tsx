@@ -221,6 +221,7 @@ const DiscountCodesSection = () => {
                     <td className="px-4 py-3">{useCounts[c.code] ?? 0}</td>
                     <td className="px-4 py-3">
                       <Switch
+                        className="data-[state=checked]:bg-[hsl(var(--cta))]"
                         aria-label={`${c.code} active`}
                         checked={c.active}
                         onCheckedChange={(v) => patch.mutate({ id: c.id, values: { active: v } })}
@@ -228,6 +229,7 @@ const DiscountCodesSection = () => {
                     </td>
                     <td className="px-4 py-3">
                       <Switch
+                        className="data-[state=checked]:bg-[hsl(var(--cta))]"
                         aria-label={`${c.code} once per customer`}
                         checked={c.once_per_customer}
                         onCheckedChange={(v) => patch.mutate({ id: c.id, values: { once_per_customer: v } })}
