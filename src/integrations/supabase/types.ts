@@ -260,6 +260,37 @@ export type Database = {
         }
         Relationships: []
       }
+      discount_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          id: string
+          once_per_customer: boolean
+          percent: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          id?: string
+          once_per_customer?: boolean
+          percent: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          id?: string
+          once_per_customer?: boolean
+          percent?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -1027,6 +1058,9 @@ export type Database = {
           damages_notes: string | null
           damages_recorded: boolean
           days: number
+          discount_amount: number
+          discount_code: string | null
+          discount_percent: number
           end_date: string | null
           fulfilment_status: string
           id: string
@@ -1062,6 +1096,9 @@ export type Database = {
           damages_notes?: string | null
           damages_recorded?: boolean
           days?: number
+          discount_amount?: number
+          discount_code?: string | null
+          discount_percent?: number
           end_date?: string | null
           fulfilment_status?: string
           id?: string
@@ -1096,6 +1133,9 @@ export type Database = {
           damages_notes?: string | null
           damages_recorded?: boolean
           days?: number
+          discount_amount?: number
+          discount_code?: string | null
+          discount_percent?: number
           end_date?: string | null
           fulfilment_status?: string
           id?: string

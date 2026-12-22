@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     const { data: reservation } = await supabase
       .from('rental_reservations')
       .select(
-        'id, reference, booking_code, contact_name, contact_email, contact_phone, items, days, start_date, end_date, location, call_time, subtotal, total, amount_paid, status, paid_at, runner_id',
+        'id, reference, booking_code, contact_name, contact_email, contact_phone, items, days, start_date, end_date, location, call_time, subtotal, total, discount_code, discount_amount, amount_paid, status, paid_at, runner_id',
       )
       .eq('booking_code', bookingCode)
       .maybeSingle()

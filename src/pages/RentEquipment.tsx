@@ -67,6 +67,8 @@ import {
   type RentalCategory,
 } from "@/data/rentalCatalog";
 
+import { discountAmount, readAppliedDiscount, storeAppliedDiscount, type AppliedDiscount } from "@/lib/rentalDiscount";
+
 type Cart = Record<string, number>;
 type Step = "details" | "kyc" | "payment";
 
@@ -86,6 +88,9 @@ type Reservation = {
   location: string;
   call_time: string;
   total: number;
+  subtotal?: number;
+  discount_code?: string | null;
+  discount_amount?: number;
   status: string;
   runners: { name: string; phone: string; avatar_url: string | null } | null;
   rental_customers: { full_name: string; email: string } | null;
@@ -147,6 +152,16 @@ const RentEquipment = () => {
   });
   const [sheetOpen, setSheetOpen] = useState(false);
   const [step, setStep] = useState<Step>("details");
+
+  // Discount code
+  const [discount, setDiscount] = useState<AppliedDiscount | null>(() => readAppliedDiscount());
+  const [codeInput, setCodeInput] = useState("");
+  const [checkingCode, setCheckingCode] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const updateDiscount = (d: AppliedDiscount | null) => {
+    setDiscount(d);
+    storeAppliedDiscount(d);
+  };
 
   // Reservation details
   const [dates, setDates] = useState<Date[] | undefined>();
@@ -212,6 +227,7 @@ const RentEquipment = () => {
   const clearGearList = () => {
     setCart({});
     localStorage.removeItem(STORAGE_KEY);
+    updateDiscount(null);
     setStep("details");
     setSheetOpen(false);
     toast("Gear list cleared", { description: "Your list is now empty.", duration: 2500 });
@@ -231,6 +247,7 @@ const RentEquipment = () => {
           setReservation(data.reservation as Reservation);
           setSummaryOpen(true);
           setCart({});
+          updateDiscount(null);
           setAmending(false);
           setBooking(null);
           toast.success(
@@ -283,7 +300,11 @@ const RentEquipment = () => {
     return map;
   }, [amending, booking]);
   const paidTotal = booking?.reservation.total ?? 0;
-  const difference = total - paidTotal;
+  // A discount on the original booking stays as that naira amount; new gear is full price.
+  const amendTotal = Math.max(0, total - (booking?.reservation.discount_amount ?? 0));
+  const difference = amendTotal - paidTotal;
+  const discountOff = discount ? discountAmount(total, discount.percent) : 0;
+  const payable = total - discountOff;
   const amendmentChanged = useMemo(() => {
     if (!amending) return false;
     const ids = new Set([...Object.keys(baseQty), ...cartIds]);
@@ -611,6 +632,30 @@ const RentEquipment = () => {
     return () => clearInterval(t);
   }, [kycStatus, email]);
 
+  const applyCode = async () => {
+    const code = codeInput.trim();
+    if (!code || checkingCode) return;
+    setCheckingCode(true);
+    setCodeError(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("rental-discount", {
+        body: { code, email: email.trim() || null },
+      });
+      if (error) throw error;
+      if (data?.valid) {
+        updateDiscount({ code: data.code, percent: Number(data.percent) });
+        setCodeInput("");
+        toast.success(`${data.code} applied — ${data.percent}% off`);
+      } else {
+        setCodeError(data?.message ?? "That discount code isn't valid.");
+      }
+    } catch {
+      setCodeError("Could not check this code. Please try again.");
+    } finally {
+      setCheckingCode(false);
+    }
+  };
+
   const startPayment = async () => {
     if (!customerId) return;
     setPaying(true);
@@ -626,12 +671,14 @@ const RentEquipment = () => {
             ? format(sortedDates[sortedDates.length - 1], "yyyy-MM-dd")
             : null,
           items: lineItems.map((i) => ({ id: i.id, name: i.name, qty: i.qty })),
+          discountCode: discount?.code ?? null,
           callbackUrl: `${window.location.origin}/light-house`,
         },
       });
       if (error) throw error;
       if (data?.error) {
         toast.error(data.error);
+        if (data.discountInvalid) updateDiscount(null);
         return;
       }
       window.location.href = data.authorization_url;
@@ -651,10 +698,11 @@ const RentEquipment = () => {
     /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) &&
     phone.replace(/\D/g, "").length >= 10;
   const kycValid = kycBaseValid && (returning === true || (Boolean(idType) && Boolean(idImage)));
-  const perksUnlocked = qualifiesForPerks(total);
-  const perkGap = Math.max(0, PERK_THRESHOLD - total);
-  const operatorUnlocked = qualifiesForOperator(total);
-  const operatorGap = Math.max(0, OPERATOR_THRESHOLD - total);
+  // Perks follow the amount actually paid, the same figure the booking is checked against.
+  const perksUnlocked = qualifiesForPerks(payable);
+  const perkGap = Math.max(0, PERK_THRESHOLD - payable);
+  const operatorUnlocked = qualifiesForOperator(payable);
+  const operatorGap = Math.max(0, OPERATOR_THRESHOLD - payable);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -743,6 +791,12 @@ const RentEquipment = () => {
                       </li>
                     ))}
                   </ul>
+                  {(reservation.discount_amount ?? 0) > 0 && (
+                    <div className="mt-3 pt-3 border-t border-border flex justify-between text-sm text-foreground/70">
+                      <span>Discount ({reservation.discount_code})</span>
+                      <span className="tabular-nums">−{formatNaira(reservation.discount_amount ?? 0)}</span>
+                    </div>
+                  )}
                   <div className="mt-3 pt-3 border-t border-border flex justify-between text-sm font-medium">
                     <span>Total paid</span>
                     <span>{formatNaira(reservation.total)}</span>
@@ -1188,7 +1242,7 @@ const RentEquipment = () => {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-foreground/60">New booking value</span>
-                      <span className="tabular-nums">{formatNaira(total)}</span>
+                      <span className="tabular-nums">{formatNaira(amendTotal)}</span>
                     </div>
                     <div className="flex justify-between font-medium">
                       <span>Balance to pay</span>
@@ -1406,9 +1460,65 @@ const RentEquipment = () => {
                       ))}
                     </ul>
                     <div className="mt-4 pt-4 border-t border-border flex justify-between text-sm font-medium">
-                      <span>Total ({days} day{days > 1 ? "s" : ""})</span>
+                      <span>{discount ? "Subtotal" : "Total"} ({days} day{days > 1 ? "s" : ""})</span>
                       <span>{formatNaira(total)}</span>
                     </div>
+                    {discount ? (
+                      <div className="mt-3 space-y-2 text-sm" data-testid="discount-applied">
+                        <div className="flex items-center justify-between gap-3 text-[hsl(var(--ux-success))]">
+                          <span>
+                            Discount {discount.code} ({discount.percent}% off)
+                          </span>
+                          <span className="tabular-nums">−{formatNaira(discountOff)}</span>
+                        </div>
+                        <div className="flex justify-between font-medium">
+                          <span>Total to pay</span>
+                          <span className="tabular-nums">{formatNaira(payable)}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => updateDiscount(null)}
+                          className="text-xs text-foreground/55 underline underline-offset-2 hover:text-foreground"
+                        >
+                          Remove discount code
+                        </button>
+                      </div>
+                    ) : (
+                      <form
+                        className="mt-4"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          applyCode();
+                        }}
+                      >
+                        <label htmlFor="discount-code" className="text-xs text-foreground/60">
+                          Discount code
+                        </label>
+                        <div className="mt-1.5 flex gap-2">
+                          <Input
+                            id="discount-code"
+                            value={codeInput}
+                            onChange={(e) => {
+                              setCodeInput(e.target.value.toUpperCase());
+                              setCodeError(null);
+                            }}
+                            placeholder="Enter code"
+                            maxLength={30}
+                            autoComplete="off"
+                            className="uppercase"
+                          />
+                          <Button type="submit" variant="outline" disabled={!codeInput.trim() || checkingCode}>
+                            {checkingCode && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Apply
+                          </Button>
+                        </div>
+                        {codeError && (
+                          <p role="alert" className="mt-1.5 text-xs text-destructive">
+                            {codeError}
+                          </p>
+                        )}
+                      </form>
+                    )}
                     <div
                       className={`mt-4 rounded-lg border p-3 text-xs leading-relaxed ${
                         perksUnlocked
@@ -1824,9 +1934,23 @@ const RentEquipment = () => {
                       </li>
                     ))}
                   </ul>
+                  {discount && (
+                    <div className="pt-4 border-t border-border space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-foreground/60">Subtotal</span>
+                        <span className="tabular-nums">{formatNaira(total)}</span>
+                      </div>
+                      <div className="flex justify-between text-[hsl(var(--ux-success))]">
+                        <span>
+                          Discount {discount.code} ({discount.percent}% off)
+                        </span>
+                        <span className="tabular-nums">−{formatNaira(discountOff)}</span>
+                      </div>
+                    </div>
+                  )}
                   <div className="pt-4 border-t border-border flex justify-between font-medium">
                     <span>Total due</span>
-                    <span>{formatNaira(total)}</span>
+                    <span>{formatNaira(payable)}</span>
                   </div>
                   <div className="rounded-lg border border-border bg-[hsl(var(--surface))] p-3">
                     <label className="flex items-start gap-3 text-xs leading-relaxed text-foreground/80">
@@ -1863,7 +1987,7 @@ const RentEquipment = () => {
                     onClick={startPayment}
                   >
                     {paying && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                    Pay {formatNaira(total)}
+                    Pay {formatNaira(payable)}
                   </Button>
                   <p className="text-xs text-foreground/50 text-center">
                     Secure checkout by Paystack. A confirmation email follows your payment.

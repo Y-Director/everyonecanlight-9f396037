@@ -3,6 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { resolveOperator } from '../_shared/operator.ts'
 import { logActivity, sendTemplate } from '../_shared/activity.ts'
 import { sendConfirmationEmail } from '../_shared/bookingEmail.ts'
+import { totalAfterDiscount } from '../_shared/discount.ts'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -121,7 +122,7 @@ Deno.serve(async (req) => {
       if (paid && amendment.status !== 'paid') {
         const { data: booking } = await supabase
           .from('rental_reservations')
-          .select('id, items, total, amount_paid')
+          .select('id, items, total, amount_paid, discount_amount')
           .eq('id', amendment.reservation_id)
           .maybeSingle()
 
@@ -154,7 +155,7 @@ Deno.serve(async (req) => {
             .update({
               items,
               subtotal: newTotal,
-              total: newTotal,
+              total: totalAfterDiscount(newTotal, booking.discount_amount),
               amount_paid: (Number(booking.amount_paid) || 0) + (Number(amendment.amount) || 0),
             })
             .eq('id', booking.id)
@@ -169,7 +170,7 @@ Deno.serve(async (req) => {
       const { data: updated } = await supabase
         .from('rental_reservations')
         .select(
-          'reference, booking_code, contact_name, contact_email, contact_phone, items, days, start_date, end_date, location, call_time, total, status, runner_id, rental_customers(full_name, email)',
+          'reference, booking_code, contact_name, contact_email, contact_phone, items, days, start_date, end_date, location, call_time, subtotal, total, discount_code, discount_amount, status, runner_id, rental_customers(full_name, email)',
         )
         .eq('id', amendment.reservation_id)
         .maybeSingle()
@@ -247,7 +248,7 @@ Deno.serve(async (req) => {
     const { data: reservation } = await supabase
       .from('rental_reservations')
       .select(
-        'reference, booking_code, contact_name, contact_email, contact_phone, items, days, start_date, end_date, location, call_time, total, status, runner_id, rental_customers(full_name, email)',
+        'reference, booking_code, contact_name, contact_email, contact_phone, items, days, start_date, end_date, location, call_time, subtotal, total, discount_code, discount_amount, status, runner_id, rental_customers(full_name, email)',
       )
       .eq('reference', reference)
       .maybeSingle()

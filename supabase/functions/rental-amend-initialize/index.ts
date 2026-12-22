@@ -1,6 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { PRICES } from '../_shared/rentalPrices.ts'
+import { totalAfterDiscount } from '../_shared/discount.ts'
 import { EDIT_CUTOFF_HOURS, isEditable, normaliseCode, normaliseEmail } from '../_shared/rentalBooking.ts'
 
 const json = (body: unknown, status = 200) =>
@@ -32,7 +33,7 @@ Deno.serve(async (req) => {
 
     const { data: reservation } = await supabase
       .from('rental_reservations')
-      .select('id, reference, booking_code, contact_email, items, days, start_date, call_time, total, amount_paid, status')
+      .select('id, reference, booking_code, contact_email, items, days, start_date, call_time, total, amount_paid, status, discount_amount')
       .eq('booking_code', bookingCode)
       .maybeSingle()
 
@@ -116,7 +117,12 @@ Deno.serve(async (req) => {
     if (difference === 0) {
       const { error: updateError } = await supabase
         .from('rental_reservations')
-        .update({ items: desired, subtotal: newTotal, total: newTotal })
+        .update({
+          items: desired,
+          subtotal: newTotal,
+          // The discount from the original booking stays; it is not re-applied to new gear.
+          total: totalAfterDiscount(newTotal, reservation.discount_amount),
+        })
         .eq('id', reservation.id)
       if (updateError) throw updateError
       return json({ applied: true, difference: 0, reference })
@@ -154,7 +160,7 @@ Deno.serve(async (req) => {
       authorization_url: data.data.authorization_url,
       reference,
       difference,
-      newTotal,
+      newTotal: totalAfterDiscount(newTotal, reservation.discount_amount),
     })
   } catch (e) {
     console.error('rental-amend-initialize error', e)

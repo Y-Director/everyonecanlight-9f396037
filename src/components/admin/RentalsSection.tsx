@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activityLog";
+import DiscountCodesSection from "@/components/admin/DiscountCodesSection";
 
 type GearItem = { name: string; qty: number; price: number; lineTotal: number };
 
@@ -36,6 +37,8 @@ type Row = {
   location: string;
   call_time: string;
   total: number;
+  discount_code: string | null;
+  discount_amount: number;
   status: string;
   fulfilment_status: string;
   checked_out_at: string | null;
@@ -112,7 +115,7 @@ const RentalsSection = ({ partnerOnly = false }: { partnerOnly?: boolean }) => {
   const [fulfilment, setFulfilment] = useState("all");
   const [active, setActive] = useState<Row | null>(null);
   const [idUrl, setIdUrl] = useState<string | null>(null);
-  const [tab, setTab] = useState<"bookings" | "identity">("bookings");
+  const [tab, setTab] = useState<"bookings" | "identity" | "discounts">("bookings");
   const [identities, setIdentities] = useState<Identity[]>([]);
   const [identitiesLoading, setIdentitiesLoading] = useState(false);
   const [identityUrls, setIdentityUrls] = useState<Record<string, string>>({});
@@ -150,7 +153,7 @@ const RentalsSection = ({ partnerOnly = false }: { partnerOnly?: boolean }) => {
     let query = supabase
       .from("rental_reservations")
       .select(
-        "id, reference, booking_code, contact_name, contact_email, contact_phone, items, days, start_date, end_date, location, call_time, total, status, fulfilment_status, checked_out_at, returned_at, paid_at, created_at, runners(name, phone, avatar_url), rental_customers(full_name, email, phone, id_type, id_image_path, kyc_status)",
+        "id, reference, booking_code, contact_name, contact_email, contact_phone, items, days, start_date, end_date, location, call_time, total, discount_code, discount_amount, status, fulfilment_status, checked_out_at, returned_at, paid_at, created_at, runners(name, phone, avatar_url), rental_customers(full_name, email, phone, id_type, id_image_path, kyc_status)",
       );
     if (partnerOnly) query = query.eq("status", "confirmed");
     const { data, error } = await query
@@ -395,7 +398,7 @@ const RentalsSection = ({ partnerOnly = false }: { partnerOnly?: boolean }) => {
         </div>
 
         <div className="mt-8 flex gap-2 border-b border-foreground/10">
-          {(partnerOnly ? (["bookings"] as const) : (["bookings", "identity"] as const)).map((t) => (
+          {(partnerOnly ? (["bookings"] as const) : (["bookings", "identity", "discounts"] as const)).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -409,6 +412,8 @@ const RentalsSection = ({ partnerOnly = false }: { partnerOnly?: boolean }) => {
             </button>
           ))}
         </div>
+
+        {tab === "discounts" && !partnerOnly && <DiscountCodesSection />}
 
         {tab === "identity" && (
           <div className="mt-6 overflow-x-auto rounded-xl border border-foreground/10">
@@ -767,6 +772,12 @@ const RentalsSection = ({ partnerOnly = false }: { partnerOnly?: boolean }) => {
                     </li>
                   ))}
                 </ul>
+                {active.discount_amount > 0 && (
+                  <div className="mt-3 flex justify-between border-t pt-3 text-muted-foreground">
+                    <span>Discount ({active.discount_code})</span>
+                    <span>−{naira(active.discount_amount)}</span>
+                  </div>
+                )}
                 <div className="mt-3 flex justify-between border-t pt-3 font-semibold">
                   <span>Total paid</span>
                   <span>{naira(active.total)}</span>

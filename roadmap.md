@@ -1,5 +1,10 @@
 # Roadmap
 
+## Discount codes
+- [x] Code box in the Gear List; discount carried to payment and saved on the booking
+- [x] Admin → Rentals → Discounts: add, switch off, delete codes; list of customers who used one
+- [x] AYOBAMI-10 at 10% off
+
 ## Fog Machine Smoke rental
 - [x] Add the supplied photo and ₦25,000 daily rate to Light House
 - [x] Add the unit to Admin inventory and verify both surfaces

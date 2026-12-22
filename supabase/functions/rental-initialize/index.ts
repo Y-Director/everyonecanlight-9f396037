@@ -3,6 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { qualifiesForOperator } from '../_shared/rentalPerks.ts'
 
 import { PRICES } from '../_shared/rentalPrices.ts'
+import { discountAmount, resolveDiscount, totalAfterDiscount } from '../_shared/discount.ts'
 
 const LOCATIONS = ['Lagos Island', 'Lagos Mainland', 'Outside Lagos']
 
@@ -32,6 +33,7 @@ Deno.serve(async (req) => {
     const endDate = body.endDate ? String(body.endDate) : null
     const callbackUrl = String(body.callbackUrl ?? '').trim()
     const rawItems = Array.isArray(body.items) ? body.items : []
+    const discountInput = String(body.discountCode ?? '').slice(0, 60).trim()
 
     if (!customerId || !LOCATIONS.includes(location) || !/^\d{2}:\d{2}$/.test(callTime)) {
       return json({ error: 'Missing or invalid reservation details.' }, 400)
@@ -66,7 +68,20 @@ Deno.serve(async (req) => {
     }
 
     const subtotal = items.reduce((s, i) => s + i.lineTotal, 0)
-    const total = subtotal
+
+    // A code the customer entered must still be valid now; never charge full
+    // price silently when the Gear List showed a discount.
+    let discountCode: string | null = null
+    let discountPercent = 0
+    if (discountInput) {
+      const check = await resolveDiscount(supabase, discountInput, customer.email)
+      if (!check.valid) return json({ error: check.message, discountInvalid: true })
+      discountCode = check.code
+      discountPercent = check.percent
+    }
+    const discount = discountAmount(subtotal, discountPercent)
+    const total = totalAfterDiscount(subtotal, discount)
+    if (total < 1) return json({ error: 'This discount cannot be used on this booking.', discountInvalid: true })
     const reference = `ECLR-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`
 
     // Booking code, retried on the (very unlikely) unique-index collision.
@@ -112,6 +127,9 @@ Deno.serve(async (req) => {
       call_time: callTime,
       subtotal,
       total,
+      discount_code: discountCode,
+      discount_percent: discountPercent,
+      discount_amount: discount,
       status: 'pending',
       runner_id: runnerId,
       terms_accepted_at: new Date().toISOString(),
@@ -130,7 +148,7 @@ Deno.serve(async (req) => {
         currency: 'NGN',
         reference,
         callback_url: callbackUrl || undefined,
-        metadata: { product: 'ECL Light Bank Rental', days, location, call_time: callTime },
+        metadata: { product: 'ECL Light Bank Rental', days, location, call_time: callTime, discount_code: discountCode },
       }),
     })
     const data = await res.json()
@@ -144,6 +162,8 @@ Deno.serve(async (req) => {
       reference,
       bookingCode,
       total,
+      subtotal,
+      discount,
     })
   } catch (e) {
     console.error('rental-initialize error', e)

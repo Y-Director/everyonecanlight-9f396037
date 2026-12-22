@@ -19,6 +19,8 @@ export type BookingLookup = {
     location: string;
     call_time: string;
     total: number;
+    discount_code?: string | null;
+    discount_amount?: number;
     amount_paid: number;
     status: string;
     runners: { name: string; phone: string; avatar_url: string | null } | null;
