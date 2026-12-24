@@ -3,7 +3,7 @@
 ## 50metres Industrial Extension
 - [x] Add the supplied photo and ₦4,000 daily rate to Light House and payment pricing
 - [x] Add inventory stock and verify Light House, Gear List and Admin inventory
-- [ ] Confirm stock quantity with the owner (using one unit meanwhile)
+- [x] Owner confirmed stock quantity: 1 unit
 
 ## Discount codes
 - [x] Code box in the Gear List; discount carried to payment and saved on the booking
