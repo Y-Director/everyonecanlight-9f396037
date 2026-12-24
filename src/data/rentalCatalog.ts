@@ -105,6 +105,7 @@ import aputureMc from "@/assets/rental/Aputure_MC.avif.asset.json";
 import aputureB7cSingle from "@/assets/rental/Aputure_B7C_single_unit.avif.asset.json";
 import amaranPano60cKit from "@/assets/rental/Amaran_Pano_60c_2-Light_Kit.webp.asset.json";
 import fogMachineSmoke from "@/assets/rental/Fog_Machine_Smoke.png.asset.json";
+import industrialExtension from "@/assets/rental/50metres_Industrial_Extension.png.asset.json";
 
 export type RentalCategory =
   | "Lights"
@@ -241,6 +242,7 @@ const OVERRIDES: Record<string, string> = Object.fromEntries(
     aputureB7cSingle,
     amaranPano60cKit,
     fogMachineSmoke,
+    industrialExtension,
   ].map((a) => [norm(a.original_filename.replace(/\.(?:png|jpe?g|webp|avif)$/i, "").replace(/-\d+$/, "")), a.url])
 );
 
@@ -389,6 +391,7 @@ const RAW: Raw[] = [
 
   // ACCESSORIES (power & support that pair with lights)
   ["15 ft Extension Cable", 2000, "Accessories"],
+  ["50metres Industrial Extension", 4000, "Accessories"],
   ["V-Mount Battery", 8000, "Accessories"],
 
   // SPECIAL EFFECTS
@@ -445,6 +448,7 @@ const STOCK: Record<string, number> = Object.fromEntries(
       ["Sandbag 10kg", 4],
       // Accessories
       ["15 ft Extension Cable", 2],
+      ["50metres Industrial Extension", 1],
       // Special effects
       ["Fog Machine Smoke", 1],
     ] as [string, number][]
